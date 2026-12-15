@@ -426,6 +426,7 @@ if (!client) {
             controls.forEach(control => { control.disabled = false; });
             savingCase = false;
         }
+        ProtectStore.acceptDocument(client.caseId, entry);
         client.documents = [entry, ...(client.documents || []).filter(document => document.id !== entry.id)];
         renderDocuments();
         closeUpload();

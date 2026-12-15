@@ -44,24 +44,31 @@ window.ProtectStore = (() => {
         pendingRefresh = Promise.all([
             readPages(() => cases().select('id,client_name,officer_id,supervision,status,archived,created_at,revision,details')
                 .order('created_at', { ascending: false }).order('id')),
-            readPages(() => db().from('documents')
-                .select('id,case_id,storage_path,name,sender,file_type,size_bytes,created_at,category,version,archived')
-                .order('created_at', { ascending: false }).order('id'))
+            db().rpc('office_documents')
         ]).then(([caseRows, documentRows]) => {
             if (version !== changeVersion) return;
+            if (documentRows.error) throw documentRows.error;
             const documents = new Map();
-            for (const row of documentRows) {
+            const knownCases = new Set(caseRows.map(row => row.id));
+            const standaloneCases = new Map();
+            for (const row of documentRows.data || []) {
+                if (!knownCases.has(row.case_id)) {
+                    standaloneCases.set(row.case_id, {
+                        caseId: row.case_id, client: row.client_name,
+                        archived: row.case_archived, documents: []
+                    });
+                }
                 if (!documents.has(row.case_id)) documents.set(row.case_id, []);
                 documents.get(row.case_id).push(window.ProtectDocumentFiles.fromRow(row));
             }
-            records = caseRows.map(row => ({
+            records = [...caseRows.map(row => ({
                 ...row.details, caseId: row.id, officerId: row.officer_id, revision: row.revision,
                 client: row.client_name, supervision: row.supervision, archived: row.archived,
                 status: row.details.status ?? row.status, createdAt: row.created_at,
                 officer: row.details.officer || (row.officer_id === window.ProtectCurrentUser.id
                     ? window.ProtectCurrentUser.email : 'Assigned officer'),
                 documents: documents.get(row.id) || []
-            }));
+            })), ...standaloneCases.values()];
         }).finally(() => { pendingRefresh = null; });
         return pendingRefresh;
     }
@@ -128,6 +135,14 @@ window.ProtectStore = (() => {
         changeVersion++;
         record.revision = revision;
         records = records.map(entry => entry.caseId === record.caseId ? record : entry);
+    }
+
+    function acceptDocument(caseId, document) {
+        changeVersion++;
+        records = records.map(record => record.caseId === caseId
+            ? { ...record, documents: [document, ...(record.documents || []).filter(entry => entry.id !== document.id)] }
+            : record);
+        window.dispatchEvent(new CustomEvent('protect-cases-updated'));
     }
 
     async function manageSharedCase(record, action) {
@@ -205,7 +220,7 @@ window.ProtectStore = (() => {
     }
     return {
         load: () => records.slice(), refresh, createMany, saveImport, update, updateSharedOverview, manageSharedCase,
-        remove, legacyRecords, moveLegacyRecords,
+        remove, legacyRecords, moveLegacyRecords, acceptDocument,
         caseStatus, officerLabel, profileName,
         recordDate,
         completedAppointmentsByDate,
