@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>
+            Analytics | P.R.O.T.E.C.T
+        </title>
+        <link rel="stylesheet" href="style.css?v=analytics-daily-scale-50">
+        <style>
+            html.auth-pending body { background-color: #fff7f1; }
+            html.auth-pending :is(main, dialog, .sidebar-footer) { visibility: hidden; opacity: 0; }
+        </style>
+        <script>
+            document.documentElement.classList.add('auth-pending');
+            window.addEventListener('pagereveal', ({ viewTransition }) => {
+                if (!viewTransition) return;
+                const timeout = setTimeout(() => viewTransition.skipTransition(), 2500);
+                const clear = () => clearTimeout(timeout);
+                viewTransition.finished.then(clear, clear);
+            });
+        </script>
+        <link rel="stylesheet" href="../system-sidebar.css?v=dashboard-ready-transition">
+    </head>
+
+    <body>
+        <aside class="sidebar">
+            <header class="brand">
+                <a class="brand-link" href="../overview/overview.html" aria-label="PROTECT overview">
+                    <img class="seal" src="../signin/ProtectLogoClear.png" alt="Parole and Probation Administration seal">
+                    <span>
+                        PROTECT
+                    </span>
+                </a>
+                <p>
+                    Probation Records Organization,
+                    <br>
+                    Tracking, Efficiency, and
+                    <br>
+                    Compliance Tool
+                </p>
+            </header>
+
+            <nav class="navigation" aria-label="Main navigation">
+                <a class="nav-link" href="../overview/overview.html">
+                    Overview
+                </a>
+                <a class="nav-link" href="../record/record.html">
+                    Records
+                </a>
+                <a class="nav-link" href="../document/document.html">
+                    Documents
+                </a>
+                <a class="nav-link" href="../walk-ins/walk-in.html">
+                    Walk-ins
+                </a>
+                <a class="nav-link active" href="analytics.html" aria-current="page">
+                    Analytics
+                    <span class="active-dot" aria-hidden="true">
+                    </span>
+                </a>
+            </nav>
+
+            <footer class="sidebar-footer">
+                <div class="officer">
+                    <div class="avatar" aria-hidden="true">
+                        --
+                    </div>
+                    <div>
+                        <p class="officer-name">
+                            Signed-in official
+                        </p>
+                        <p class="officer-role">
+                            Account
+                        </p>
+                    </div>
+                </div>
+            </footer>
+
+        </aside>
+
+        <main class="records-page analytics-page">
+            <header class="page-header">
+                <div class="heading">
+                    <h1>
+                        Analytics
+                    </h1>
+                    <p>
+                        Review case status, supervision totals, and daily activity.
+                    </p>
+                </div>
+                <div class="header-actions">
+                    <label>
+                        <span class="sr-only">
+                            Daily activity date
+                        </span>
+                        <input autocomplete="off" id="daily-counts-date" type="date" required>
+                    </label>
+                </div>
+            </header>
+
+            <section class="stats-grid" aria-label="Case status summary">
+                <article class="metric-card">
+                    <h2>Active supervision</h2>
+                    <p class="metric-value blue" id="active-share">&mdash;</p>
+                    <p class="metric-description" id="active-share-description">No cases recorded</p>
+                    <span class="metric-ring" id="active-share-ring" aria-hidden="true"></span>
+                </article>
+                <article class="metric-card">
+                    <h2>Absconding probationer</h2>
+                    <p class="metric-value red" id="absconding-total">0</p>
+                    <p class="metric-description">Requires officer action</p>
+                    <span class="metric-ring" aria-hidden="true"></span>
+                </article>
+                <article class="metric-card">
+                    <h2>Terminated</h2>
+                    <p class="metric-value orange" id="terminated-total">0</p>
+                    <p class="metric-description">Final month</p>
+                    <span class="metric-ring" aria-hidden="true"></span>
+                </article>
+                <article class="metric-card">
+                    <h2>Close Case</h2>
+                    <p class="metric-value purple" id="closed-total">0</p>
+                    <p class="metric-description">Officially closed</p>
+                    <span class="metric-ring" aria-hidden="true"></span>
+                </article>
+            </section>
+
+            <div class="chart-grid">
+                <section class="chart-card trend-card" aria-labelledby="trend-title">
+                    <header class="chart-header">
+                        <h2 id="trend-title">Daily activity</h2>
+                    </header>
+                    <p class="case-total" id="completed-appointments-total">Loading daily activity...</p>
+                    <ul class="activity-legend" aria-label="Chart legend">
+                        <li class="records">Records</li>
+                        <li class="documents">Documents</li>
+                        <li class="walk-ins">Walk-ins</li>
+                    </ul>
+                    <p id="walk-in-sync-status" role="status"></p>
+                    <svg class="trend-chart" id="appointment-chart" viewBox="0 0 600 200" role="img" aria-label="Daily Records, Documents, and Walk-ins on a count scale from 0 to 50. See Daily counts for exact values." hidden></svg>
+                    <details id="completed-appointments-breakdown">
+                        <summary>Daily counts</summary>
+                        <div class="table-container">
+                            <table aria-label="Activity for the selected date">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Date</th>
+                                        <th scope="col">Records</th>
+                                        <th scope="col">Documents</th>
+                                        <th scope="col">Walk-ins</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="completed-appointments-dates"></tbody>
+                            </table>
+                        </div>
+                    </details>
+                </section>
+
+            </div>
+
+            <p class="feedback" id="feedback" role="status">
+            </p>
+</main>
+
+        <dialog id="details-dialog" aria-labelledby="details-title">
+            <h2 id="details-title">
+            </h2>
+            <p>
+                This section has not been built yet.
+            </p>
+            <form method="dialog">
+                <button class="button primary">
+                    Close
+                </button>
+            </form>
+        </dialog>
+
+        <script src="../record/document-files.js"></script>
+        <script src="../record/data.js?v=shared-document-count"></script>
+        <script src="../walk-ins/visits.js?v=office-isolation-v1"></script>
+        <script src="script.js?v=shared-document-count">
+        </script>
+        <script src="../auth/vendor/supabase-2.49.8.js"></script>
+        <script src="../auth/config.js"></script>
+        <script src="../auth/client.js"></script>
+        <script src="../auth/guard.js?v=office-presence-v1"></script>
+    </body>
+
+</html>

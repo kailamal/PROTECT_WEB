@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>
+            Client case | P.R.O.T.E.C.T
+        </title>
+        <link rel="stylesheet" href="../style.css">
+        <link rel="stylesheet" href="style.css">
+        <style>
+            html.auth-pending body { background-color: #fff7f1; }
+            html.auth-pending :is(main, dialog, .sidebar-footer) { visibility: hidden; opacity: 0; }
+        </style>
+        <script>
+            document.documentElement.classList.add('auth-pending');
+            window.addEventListener('pagereveal', ({ viewTransition }) => {
+                if (!viewTransition) return;
+                const timeout = setTimeout(() => viewTransition.skipTransition(), 2500);
+                const clear = () => clearTimeout(timeout);
+                viewTransition.finished.then(clear, clear);
+            });
+        </script>
+        <link rel="stylesheet" href="../../system-sidebar.css?v=dashboard-ready-transition">
+    </head>
+
+    <body>
+        <aside class="sidebar">
+            <header class="brand">
+                <a class="brand-link" href="../../overview/overview.html" aria-label="PROTECT overview">
+                    <img class="seal" src="../../signin/ProtectLogoClear.png" alt="">
+                    <span>
+                        PROTECT
+                    </span>
+                </a>
+                <p>
+                    Probation Records Organization,
+                    <br>
+                    Tracking, Efficiency, and
+                    <br>
+                    Compliance Tool
+                </p>
+            </header>
+
+            <nav class="navigation" aria-label="Main navigation">
+                <a class="nav-link" href="../../overview/overview.html">
+                    Overview
+                </a>
+                <a class="nav-link active" href="../record.html" aria-current="page">
+                    Records
+                    <span class="active-dot" aria-hidden="true">
+                    </span>
+                </a>
+                <a class="nav-link" href="../../document/document.html">
+                    Documents
+                </a>
+                <a class="nav-link" href="../../walk-ins/walk-in.html">
+                    Walk-ins
+                </a>
+                <a class="nav-link" href="../../analytics/analytics.html">
+                    Analytics
+                </a>
+            </nav>
+
+            <footer class="sidebar-footer">
+                <div class="officer">
+                    <div class="avatar" aria-hidden="true">
+                        --
+                    </div>
+                    <div>
+                        <p class="officer-name">
+                            Signed-in official
+                        </p>
+                        <p class="officer-role">
+                            Account
+                        </p>
+                    </div>
+                </div>
+            </footer>
+
+        </aside>
+
+        <main class="records-page client-page">
+            <div id="case-content">
+                <header class="client-header">
+                    <div class="client-identity">
+                        <div class="client-avatar" id="client-avatar" aria-hidden="true">--</div>
+                        <div>
+                            <h1 id="client-name">
+                                Client case
+                            </h1>
+                            <span class="archive-label" id="archive-label" hidden>
+                                Archived case
+                            </span>
+                        </div>
+                    </div>
+                    <div class="header-actions">
+                        <button class="button secondary" id="edit-button" type="button">
+                            Edit case overview
+                        </button>
+                        <button class="button secondary" id="archive-button" type="button" hidden>
+                            Close case
+                        </button>
+                        <button class="button secondary" id="delete-button" type="button">
+                            Delete
+                        </button>
+                    </div>
+                </header>
+
+                <nav class="tabs" aria-label="Client case sections">
+                    <button class="tab active" type="button" data-tab="overview" aria-pressed="true">
+                        Overview
+                    </button>
+                    <button class="tab" type="button" data-tab="documents" aria-pressed="false">
+                        Documents (<span id="document-total">0</span>)
+                    </button>
+                </nav>
+
+                <section id="overview-panel">
+                    <div class="section-heading">
+                        <h2>
+                            Case overview
+                        </h2>
+                    </div>
+                    <div class="table-container case-table" role="region" aria-label="Case overview fields" tabindex="0">
+                        <table>
+                            <thead>
+                                <tr id="case-headings">
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr id="case-values">
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="detail-grid">
+                        <section class="detail-card">
+                            <h2>
+                                Contact &amp; location
+                            </h2>
+                            <dl>
+                                <dt>
+                                    Contact number
+                                </dt>
+                                <dd id="contact-number">
+                                    Not provided
+                                </dd>
+                                <dt>
+                                    Residential area
+                                </dt>
+                                <dd id="residential-area">
+                                    Not provided
+                                </dd>
+                            </dl>
+                            <button class="text-button" id="reveal-button" type="button">
+                                Reveal contact &rarr;
+                            </button>
+                        </section>
+
+                        <section class="detail-card">
+                            <div class="card-heading">
+                                <h2>Recent report history</h2>
+                            </div>
+                            <p id="history-empty" class="history-empty">No report history yet.</p>
+                            <ol class="history-list" id="history-list">
+                            </ol>
+                        </section>
+
+                    </div>
+                    <section class="detail-card" id="follow-ups" aria-labelledby="follow-ups-title">
+                        <h2 id="follow-ups-title">Follow-ups</h2>
+                        <p id="follow-up-review" hidden>More than one month without a successful follow-up. Review the attempts and use Edit overview to mark the case Absconding probationer if appropriate.</p>
+                        <form autocomplete="off" id="follow-up-form">
+                            <label>Attempt date <input autocomplete="off" name="attemptDate" type="date" required></label>
+                            <label>Outcome
+                                <select name="outcome" required>
+                                    <option value="">Select outcome</option>
+                                    <option>Successful</option>
+                                    <option>No response</option>
+                                    <option>Could not locate</option>
+                                    <option>Uncooperative</option>
+                                </select>
+                            </label>
+                            <button class="button primary" type="submit">Log follow-up</button>
+                        </form>
+                        <p id="follow-up-feedback" role="status"></p>
+                        <p id="follow-up-empty">No follow-up attempts recorded.</p>
+                        <ol class="history-list" id="follow-up-list"></ol>
+                    </section>
+                </section>
+
+                <section id="documents-panel" hidden>
+                    <div class="section-heading">
+                        <h2 id="case-documents-title" tabindex="-1">Case documents</h2>
+                        <button class="button primary" id="open-upload" type="button">Upload document</button>
+                    </div>
+                    <p id="case-documents-empty">No documents are linked to this case.</p>
+                    <ul id="case-document-files" hidden></ul>
+                    <p id="case-document-status" role="status"></p>
+                </section>
+
+                <p id="feedback" class="feedback" role="status"></p>
+                <a class="back-link" href="../record.html">
+                    &larr; Back to records
+                </a>
+            </div>
+
+            <section class="document-upload" id="upload-panel" aria-labelledby="upload-title" hidden>
+                <header class="page-header">
+                    <h1 id="upload-title" tabindex="-1">Upload document</h1>
+                    <button class="button secondary" type="button" id="back-to-documents">&larr; Case documents</button>
+                </header>
+
+                <div class="upload-card">
+                    <h2>Choose a document</h2>
+                    <div class="upload-picker">
+                        <span class="upload-file-icon" aria-hidden="true"></span>
+                        <p id="upload-formats">PDF, JPG or PNG</p>
+                        <button class="button primary" id="choose-document" type="button" aria-describedby="upload-formats">Choose file</button>
+                        <input type="file" id="document-file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" hidden>
+                        <div class="upload-selected-file" id="selected-document" hidden>
+                            <p class="upload-filename" id="selected-document-name"></p>
+                            <p id="selected-document-details"></p>
+                            <button class="text-button" id="remove-document" type="button">Remove</button>
+                        </div>
+                        <p class="upload-selection" id="upload-selection" role="status"></p>
+                    </div>
+                    <dl class="upload-metadata">
+                        <dt>Linked case</dt>
+                        <dd id="upload-case"></dd>
+                        <dt>Category</dt>
+                        <dd>Case note</dd>
+                    </dl>
+                    <label class="upload-sender" for="document-sender">
+                        Sender
+                        <input id="document-sender" type="text" maxlength="150" autocomplete="off" required>
+                    </label>
+                    <div class="upload-actions">
+                        <button class="button secondary" id="cancel-upload" type="button">Cancel</button>
+                        <button class="button primary" id="attach-document" type="button" hidden>Upload</button>
+                    </div>
+                </div>
+            </section>
+            <form class="case-edit" id="edit-form" autocomplete="off" aria-labelledby="edit-title" hidden>
+                <h1 id="edit-title" tabindex="-1">
+                    Edit case overview
+                </h1>
+                <p class="case-edit-note">
+                    PI = Probation Investigation · PS = Probation Supervision · Criminal Case No. stays separate.
+                </p>
+                <div class="edit-fields" id="edit-fields">
+                </div>
+                <details class="case-edit-additional">
+                    <summary>Additional case details</summary>
+                    <div class="edit-fields" id="edit-additional-fields"></div>
+                </details>
+                <p id="edit-error" role="alert" class="missing-note">
+                </p>
+                <div class="case-edit-actions">
+                    <button class="button secondary" id="cancel-edit" type="button">
+                        Cancel
+                    </button>
+                    <button class="button primary" type="submit">
+                        Save changes
+                    </button>
+                </div>
+            </form>
+        </main>
+
+        <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+            <h2 id="confirm-title">
+                Delete case?
+            </h2>
+            <p>
+                This permanently deletes the case and its linked documents from Supabase.
+            </p>
+            <div class="dialog-actions">
+                <button class="button secondary" id="cancel-delete" type="button">
+                    Cancel
+                </button>
+                <button class="button primary" id="confirm-delete" type="button">
+                    Delete case
+                </button>
+            </div>
+        </dialog>
+
+        <script src="../data.js?v=records-added">
+        </script>
+        <script src="../document-files.js"></script>
+        <script src="script.js?v=follow-ups">
+        </script>
+        <script src="../../auth/vendor/supabase-2.49.8.js"></script>
+        <script src="../../auth/config.js"></script>
+        <script src="../../auth/client.js"></script>
+        <script src="../../auth/guard.js?v=office-presence-v1"></script>
+    </body>
+
+</html>

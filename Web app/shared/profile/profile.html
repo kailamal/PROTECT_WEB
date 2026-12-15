@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>
+            My profile | P.R.O.T.E.C.T
+        </title>
+        <link rel="stylesheet" href="../record/style.css">
+        <link rel="stylesheet" href="style.css">
+        <style>
+            html.auth-pending body { background-color: #fff7f1; }
+            html.auth-pending :is(main, dialog, .sidebar-footer) { visibility: hidden; opacity: 0; }
+        </style>
+        <script>
+            document.documentElement.classList.add('auth-pending');
+            window.addEventListener('pagereveal', ({ viewTransition }) => {
+                if (!viewTransition) return;
+                const timeout = setTimeout(() => viewTransition.skipTransition(), 2500);
+                const clear = () => clearTimeout(timeout);
+                viewTransition.finished.then(clear, clear);
+            });
+        </script>
+        <link rel="stylesheet" href="../system-sidebar.css?v=dashboard-ready-transition">
+    </head>
+
+    <body>
+        <aside class="sidebar">
+            <header class="brand">
+                <a class="brand-link" href="../overview/overview.html" aria-label="PROTECT overview">
+                    <img class="seal" src="../signin/ProtectLogoClear.png" alt="">
+                    <span>
+                        PROTECT
+                    </span>
+                </a>
+                <p>
+                    Probation Records Organization,
+                    <br>
+                    Tracking, Efficiency, and
+                    <br>
+                    Compliance Tool
+                </p>
+            </header>
+
+            <nav class="navigation" aria-label="Main navigation">
+                <a class="nav-link" href="../overview/overview.html">
+                    Overview
+                </a>
+                <a class="nav-link" href="../record/record.html">
+                    Records
+                </a>
+                <a class="nav-link" href="../document/document.html">
+                    Documents
+                </a>
+                <a class="nav-link" href="../walk-ins/walk-in.html">
+                    Walk-ins
+                </a>
+                <a class="nav-link" href="../analytics/analytics.html">
+                    Analytics
+                </a>
+            </nav>
+
+            <footer class="sidebar-footer">
+                <div class="officer">
+                    <div class="profile-avatar sidebar-avatar" aria-hidden="true"></div>
+                    <div>
+                        <p class="officer-name">
+                            Signed-in official
+                        </p>
+                        <p class="officer-role">
+                            Account
+                        </p>
+                        <span class="office-location">Digos City Parole &amp; Probation Office</span>
+                    </div>
+                </div>
+            </footer>
+
+        </aside>
+
+        <main class="records-page profile-page">
+            <header class="profile-header">
+                <h1>My profile</h1>
+                <p>Review your account status and access for this workspace.</p>
+            </header>
+
+            <div class="profile-layout">
+                <div class="profile-identity-column">
+                    <section class="profile-card account-identity" aria-labelledby="profile-account">
+                        <svg class="profile-avatar" viewBox="0 0 64 64" aria-hidden="true">
+                            <circle class="profile-avatar-ring" cx="32" cy="32" r="27"></circle>
+                            <circle class="profile-avatar-person" cx="32" cy="24" r="8"></circle>
+                            <path class="profile-avatar-person" d="M16 51c1.6-9.2 7.3-15 16-15s14.4 5.8 16 15"></path>
+                        </svg>
+                        <div class="account-identity-details">
+                            <h2 id="profile-account" data-account-email>Signed-in account</h2>
+                            <span class="office-location">Digos City Parole &amp; Probation Office</span>
+                        </div>
+                        <span class="account-badge">Signed in</span>
+                    </section>
+
+                    <footer class="profile-actions">
+                        <p>Logging out ends this session and returns you to sign-in.</p>
+                        <p class="form-error" data-sign-out-error role="alert"></p>
+                        <div>
+                            <button class="button primary" type="button" data-profile-sign-out>Log out</button>
+                            <a class="button secondary" href="../overview/overview.html">Back to overview</a>
+                        </div>
+                    </footer>
+                </div>
+                <div class="profile-right-column">
+                    <section class="profile-card account-status" aria-labelledby="account-status-title">
+                        <h2 id="account-status-title">Account status</h2>
+                        <dl>
+                            <div class="account-status-item">
+                                <dt>Account access</dt>
+                                <dd class="account-access">Signed in</dd>
+                            </div>
+                            <div class="account-status-item">
+                                <dt>Role permissions</dt>
+                                <dd>&mdash;</dd>
+                            </div>
+                            <div class="account-status-item">
+                                <dt>Document management</dt>
+                                <dd>&mdash;</dd>
+                            </div>
+                            <div class="account-status-item">
+                                <dt>Session security</dt>
+                                <dd>&mdash;</dd>
+                            </div>
+                        </dl>
+                    </section>
+                </div>
+            </div>
+        </main>
+
+        <script src="../auth/vendor/supabase-2.49.8.js"></script>
+        <script src="../auth/config.js"></script>
+        <script src="../auth/client.js"></script>
+        <script src="../auth/guard.js?v=office-presence-v1"></script>
+    </body>
+</html>

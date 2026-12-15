@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="overview-version" content="empty-data-20261117">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="theme-color" content="#a7192b">
+        <title>
+            Overview | P.R.O.T.E.C.T
+        </title>
+        <link rel="stylesheet" href="style.css?v=empty-overview-2">
+        <style>
+            html.auth-pending body { background-color: #fff7f1; }
+            html.auth-pending :is(main, dialog, .sidebar-footer) { visibility: hidden; opacity: 0; }
+        </style>
+        <script>
+            document.documentElement.classList.add('auth-pending');
+            window.addEventListener('pagereveal', ({ viewTransition }) => {
+                if (!viewTransition) return;
+                const timeout = setTimeout(() => viewTransition.skipTransition(), 2500);
+                const clear = () => clearTimeout(timeout);
+                viewTransition.finished.then(clear, clear);
+            });
+        </script>
+        <link rel="stylesheet" href="../system-sidebar.css?v=dashboard-ready-transition">
+    </head>
+
+    <body>
+        <aside class="sidebar">
+            <header class="brand">
+                <a class="brand-link" href="overview.html" aria-label="PROTECT overview">
+                    <img class="seal" src="../signin/ProtectLogoClear.png" alt="Parole and Probation Administration seal">
+                    <span>
+                        PROTECT
+                    </span>
+                </a>
+                <p>
+                    Probation Records Organization,
+                    <br>
+                    Tracking, Efficiency, and
+                    <br>
+                    Compliance Tool
+                </p>
+            </header>
+
+            <nav class="navigation" aria-label="Main navigation">
+                <a class="nav-link active" href="overview.html" aria-current="page">
+                    Overview
+                    <span class="active-dot" aria-hidden="true">
+                    </span>
+                </a>
+                <a class="nav-link" href="../record/record.html">
+                    Records
+                </a>
+                <a class="nav-link" href="../document/document.html">
+                    Documents
+                </a>
+                <a class="nav-link" href="../walk-ins/walk-in.html">
+                    Walk-ins
+                </a>
+                <a class="nav-link" href="../analytics/analytics.html">
+                    Analytics
+                </a>
+            </nav>
+
+            <footer class="sidebar-footer">
+                <div class="officer">
+                    <div class="avatar" aria-hidden="true">
+                        --
+                    </div>
+                    <div>
+                        <p class="officer-name">
+                            Signed-in official
+                        </p>
+                        <p class="officer-role">
+                            Account
+                        </p>
+                    </div>
+                </div>
+            </footer>
+
+        </aside>
+
+        <main class="dashboard">
+            <header class="page-header">
+                <div class="heading">
+                    <h1>
+                        Overview
+                    </h1>
+                    <p>
+                        Review today's records, documents, and cases that need attention.
+                    </p>
+                </div>
+            </header>
+
+            <section class="stats-grid" aria-label="Daily summary">
+                <article class="card stat-card">
+                    <h2>
+                        Records added today
+                    </h2>
+                    <p class="stat-number blue" id="records-added-count">
+                        &mdash;
+                    </p>
+                    <p class="stat-description">
+                    </p>
+                </article>
+
+                <article class="card stat-card">
+                    <h2>
+                        Documents received
+                    </h2>
+                    <p class="stat-number orange" id="document-count">
+                        &mdash;
+                    </p>
+                    <p class="stat-description">
+                        Filed today
+                    </p>
+                </article>
+
+            </section>
+
+            <div class="content-grid">
+                <section class="card attention" aria-labelledby="attention-title">
+                    <h2 id="attention-title">
+                        Needs attention
+                    </h2>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope="col">
+                                        Case / Client
+                                    </th>
+                                    <th scope="col">
+                                        Reason
+                                    </th>
+                                </tr>
+
+                            </thead>
+                            <tbody id="attention-cases">
+                                <tr>
+                                    <td colspan="2">Loading cases…</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </div>
+</main>
+
+        <dialog id="details-dialog" aria-labelledby="dialog-title">
+            <h2 id="dialog-title">
+            </h2>
+            <div id="dialog-content">
+            </div>
+            <form method="dialog">
+                <button class="close-button" type="submit">
+                    Close
+                </button>
+            </form>
+        </dialog>
+        <script src="../record/data.js?v=shared-document-count"></script>
+        <script src="../record/document-files.js"></script>
+        <script src="script.js?v=shared-document-count">
+        </script>
+        <script src="../auth/vendor/supabase-2.49.8.js"></script>
+        <script src="../auth/config.js"></script>
+        <script src="../auth/client.js"></script>
+        <script src="../auth/guard.js?v=office-presence-v1"></script>
+    </body>
+
+</html>

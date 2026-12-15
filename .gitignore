@@ -1,0 +1,5 @@
+/Protect_web/
+/.vscode/
+node_modules/
+__pycache__/
+/Web app/shared/auth/browser-test-profile/

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>
+            Walk-ins | P.R.O.T.E.C.T
+        </title>
+        <link rel="stylesheet" href="style.css?v=walk-in-assigned-staff-1">
+        <style>
+            html.auth-pending body { background-color: #fff7f1; }
+            html.auth-pending :is(main, dialog, .sidebar-footer) { visibility: hidden; opacity: 0; }
+        </style>
+        <script>
+            document.documentElement.classList.add('auth-pending');
+            window.addEventListener('pagereveal', ({ viewTransition }) => {
+                if (!viewTransition) return;
+                const timeout = setTimeout(() => viewTransition.skipTransition(), 2500);
+                const clear = () => clearTimeout(timeout);
+                viewTransition.finished.then(clear, clear);
+            });
+        </script>
+        <link rel="stylesheet" href="../system-sidebar.css?v=dashboard-ready-transition">
+    </head>
+
+    <body>
+        <aside class="sidebar">
+            <header class="brand">
+                <a class="brand-link" href="../overview/overview.html" aria-label="PROTECT overview">
+                    <img class="seal" src="../signin/ProtectLogoClear.png" alt="">
+                    <span>
+                        PROTECT
+                    </span>
+                </a>
+                <p>
+                    Probation Records Organization,
+                    <br>
+                    Tracking, Efficiency, and
+                    <br>
+                    Compliance Tool
+                </p>
+            </header>
+
+            <nav class="navigation" aria-label="Main navigation">
+                <a class="nav-link" href="../overview/overview.html">
+                    Overview
+                </a>
+                <a class="nav-link" href="../record/record.html">
+                    Records
+                </a>
+                <a class="nav-link" href="../document/document.html">
+                    Documents
+                </a>
+                <a class="nav-link active" href="walk-in.html" aria-current="page">
+                    Walk-ins
+                    <span class="active-dot" aria-hidden="true">
+                    </span>
+                </a>
+                <a class="nav-link" href="../analytics/analytics.html">
+                    Analytics
+                </a>
+            </nav>
+
+            <footer class="sidebar-footer">
+                <div class="officer">
+                    <div class="avatar" aria-hidden="true">
+                        --
+                    </div>
+                    <div>
+                        <p class="officer-name">
+                            Signed-in official
+                        </p>
+                        <p class="officer-role">
+                            Account
+                        </p>
+                    </div>
+                </div>
+            </footer>
+
+        </aside>
+
+        <main class="records-page walk-ins-page">
+            <header class="page-header">
+                <div class="heading">
+                    <h1>
+                        Walk-ins
+                    </h1>
+                    <p>
+                        View recorded walk-in visits.
+                    </p>
+                </div>
+            </header>
+
+            <section class="log-card" aria-labelledby="log-title">
+                <header class="log-header">
+                    <h2 id="log-title">
+                        Walk-in log
+                    </h2>
+                    <div class="log-date-controls">
+                        <label for="walk-in-date">Visit date</label>
+                        <input id="walk-in-date" type="date" lang="en-US" autocomplete="off">
+                        <button class="button secondary" id="walk-in-today" type="button">Today</button>
+                    </div>
+                </header>
+
+                <div id="walk-in-sync" role="status"></div>
+                <div class="table-scroll" role="region" aria-labelledby="log-title" tabindex="0">
+                    <table class="log-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">
+                                    Name
+                                </th>
+                                <th scope="col">
+                                    Time
+                                </th>
+                                <th scope="col">
+                                    Date
+                                </th>
+                                <th scope="col">
+                                    Purpose
+                                </th>
+                                <th scope="col">
+                                    Assigned staff
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="walk-in-body">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+
+        <dialog id="visit-dialog" aria-labelledby="visit-title">
+            <h2 id="visit-title">
+            </h2>
+            <dl id="visit-details">
+            </dl>
+            <p class="dialog-note" id="visit-note">
+            </p>
+            <div class="dialog-actions">
+                <a class="button secondary" id="case-link" href="../record/record.html">
+                    Open case
+                </a>
+                <button class="button primary" id="close-visit" type="button">
+                    Close
+                </button>
+            </div>
+        </dialog>
+
+        <script src="../record/data.js"></script>
+        <script src="visits.js?v=office-isolation-v1"></script>
+        <script src="script.js?v=walk-in-assigned-staff-1">
+        </script>
+        <script src="../auth/vendor/supabase-2.49.8.js"></script>
+        <script src="../auth/config.js"></script>
+        <script src="../auth/client.js"></script>
+        <script src="../auth/guard.js?v=office-presence-v1"></script>
+    </body>
+
+</html>

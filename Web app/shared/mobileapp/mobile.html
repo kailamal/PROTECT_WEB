@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" class="auth-pending">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#a7192b">
+    <title>Walk-ins | PROTECT</title>
+    <link rel="icon" href="../signin/logo.png">
+    <link rel="stylesheet" href="mobile.css?v=walk-in-rounded-header-1">
+</head>
+<body>
+    <main class="walk-in-dashboard">
+        <section class="top-panel">
+            <header class="brand">
+                <img src="../signin/logo.png" alt="">
+                <h1>PROTECT</h1>
+                <a class="profile-link walk-in-content" href="profile.html" aria-label="Profile" title="Profile">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="8" r="4"></circle>
+                        <path d="M4 21v-2a8 8 0 0 1 16 0v2"></path>
+                    </svg>
+                </a>
+            </header>
+            <section class="mobile-hero" aria-labelledby="welcome-title">
+                <div>
+                    <h2 id="welcome-title">Welcome Back!</h2>
+                    <p>Track daily walk-ins, appointments, and upcoming case notes with ease.</p>
+                </div>
+            </section>
+        </section>
+        <section class="session-status" aria-labelledby="session-title">
+            <h2 id="session-title">Walk-ins</h2>
+            <p>Checking your sign-in. If this screen stays open, sign in and reopen Walk-ins.</p>
+            <a href="../signin/sign-in.html?app=mobile">Go to sign in</a>
+        </section>
+        <div class="walk-in-content">
+            <section class="summary-card" aria-label="Walk-in Summary">
+                <fieldset class="summary-periods periods" aria-label="Visit period">
+                    <label class="summary-period"><input type="radio" name="period" value="today" checked><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4m10-4v4M3 10h18"></path></svg><span>Today</span></label>
+                    <label class="summary-period"><input type="radio" name="period" value="monthly"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4m10-4v4M3 10h18"></path></svg><span>Monthly</span></label>
+                    <label class="summary-period"><input type="radio" name="period" value="yearly"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4m10-4v4M3 10h18"></path></svg><span>Yearly</span></label>
+                </fieldset>
+                <button class="primary add" id="add-visit" type="button"><span aria-hidden="true">＋</span> Add Walk-in</button>
+            </section>
+            <section class="today-list" aria-labelledby="list-title">
+                <header class="list-header">
+                    <h2 id="list-title">Today's Walk-ins</h2>
+                    <button id="view-all" type="button" hidden>View All <span aria-hidden="true">→</span></button>
+                </header>
+                <p class="summary-total" aria-live="polite">Total <strong id="total">0</strong></p>
+                <ul id="visits"></ul>
+                <p id="walk-in-sync" role="status"></p>
+                <p class="empty" id="empty" hidden>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20v-1a6 6 0 0 1 12 0v1H3Zm13-9a3 3 0 1 0 0-6m1 9a5 5 0 0 1 4 5h-3"></path></svg>
+                    <span>No walk-ins recorded for this period.</span>
+                </p>
+            </section>
+        </div>
+    </main>
+
+    <dialog id="add-dialog" aria-labelledby="add-title">
+        <header class="add-header">
+            <button id="cancel-add" type="button" aria-label="Back to Walk-ins"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="add-banner-copy">
+                <h2 id="add-title">Add Walk-in</h2>
+                <p>Record a client's walk-in visit.</p>
+            </div>
+            <button id="home-add" type="button" aria-label="Close and return to Walk-ins">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1 11 12 1l11 10h-3v11h-6v-7h-4v7H4V11Z"/></svg>
+                <span>Home</span>
+            </button>
+        </header>
+        <form autocomplete="off" id="visit-form">
+            <label><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2Z"/></svg>Name <b aria-hidden="true">*</b></span><input autocomplete="off" name="name" required maxlength="120" placeholder="Enter name..."></label>
+            <label>
+                <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 13h18m-9-1v3"/></svg>Purpose <b aria-hidden="true">*</b></span>
+                <select name="purpose" required>
+                    <option value="" disabled selected>Select purpose...</option>
+                    <option>Case registration</option>
+                    <option>Clearance</option>
+                    <option>Document request</option>
+                    <option>Follow-up</option>
+                    <option>Inquiry</option>
+                    <option>Other</option>
+                </select>
+            </label>
+            <label id="other-purpose" hidden>Other purpose <input autocomplete="off" name="otherPurpose" maxlength="160" disabled></label>
+            <label><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/></svg>Date <b aria-hidden="true">*</b></span><input autocomplete="off" name="date" type="date" required></label>
+            <label><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Time <b aria-hidden="true">*</b></span><input autocomplete="off" name="time" type="time" required></label>
+            <label><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5zm9 0v6h5M8 13h8m-8 4h6"/></svg>Remarks <span class="optional">(Optional)</span></span><textarea autocomplete="off" name="notes" rows="2" maxlength="1000" placeholder="Add remarks..."></textarea></label>
+            <p id="save-error" role="alert" hidden></p>
+            <button class="primary" type="submit">Add Walk-in</button>
+        </form>
+    </dialog>
+
+    <script src="../record/data.js"></script>
+    <script src="../walk-ins/visits.js?v=office-isolation-v1"></script>
+    <script src="mobile.js?v=walk-in-dashboard-1"></script>
+    <script src="../auth/vendor/supabase-2.49.8.js"></script>
+    <script src="../auth/config.js"></script>
+    <script src="../auth/client.js"></script>
+    <script src="../auth/guard.js?v=office-presence-v1"></script>
+</body>
+</html>
