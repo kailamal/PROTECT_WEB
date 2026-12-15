@@ -14,7 +14,7 @@ const categoriesByStatus = {
 };
 let currentView = 'active';
 const savingStatuses = new Set();
-const caseStatuses = ['Absconding probationer', 'Active Supervision', 'Under Investigation', 'Terminated'];
+const caseStatuses = ['Absconding probationer', 'Active Supervision', 'Under Investigation', 'Terminate'];
 
 function fitRecordListToViewport() {
     if (window.matchMedia('(max-width: 650px)').matches) {
@@ -42,7 +42,7 @@ function filteredRecords() {
     const category = byId('category-filter').value;
     return records.filter(record => {
         const caseStatus = ProtectStore.caseStatus(record);
-        if ((caseStatus === 'Terminated') !== (currentView === 'archived')) {
+        if (record.archived !== (currentView === 'archived')) {
             return false;
         }
         const recordCategory = record.category || categoriesByStatus[caseStatus];
@@ -329,7 +329,7 @@ function showStatusGuide() {
         ['Absconding probationer', 'Difficult to contact or locate, and unresponsive or uncooperative during follow-ups.'],
         ['Active Supervision', 'Cooperates, communicates regularly, and submits daily reports.'],
         ['Under Investigation', 'Has yet to submit today’s report and is still being monitored.'],
-        ['Terminated', 'The case has officially closed, and supervision or investigation has ended.']
+        ['Terminate', 'The case is in its final supervision month or has been officially closed.']
     ];
     const dialog = byId('details-dialog');
     const list = document.createElement('ul');
@@ -362,26 +362,22 @@ function openRecord(record) {
 async function saveCaseStatus(record, status) {
     if (!caseStatuses.includes(status) || savingStatuses.has(record.caseId) ||
         status === ProtectStore.caseStatus(record)) return;
-    const archived = status === 'Terminated';
-    const updated = { ...record, archived, status: archived ? record.status : status };
+    const updated = { ...record, archived: false, status };
     const entry = {
         date: new Date().toLocaleDateString('en-GB', {
             day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Manila'
         }),
-        title: archived ? 'Case terminated' : `Case status changed to ${status}`
+        title: `Case status changed to ${status}`
     };
     updated.history = [entry, ...(record.history || [])];
     const feedback = byId('feedback');
     savingStatuses.add(record.caseId);
-    let movedToArchive = false;
     feedback.textContent = 'Saving case status…';
     try {
         const canWrite = window.ProtectCurrentProfile.role === 'supervisor' ||
             record.officerId === window.ProtectCurrentUser.id;
         if (canWrite) {
             await ProtectStore.update(updated);
-        } else if (archived) {
-            await ProtectStore.manageSharedCase(updated, 'terminate');
         } else {
             // Save the new status while the case is still archived so an unsuccessful
             // restore never exposes the case with its previous status.
@@ -393,24 +389,13 @@ async function saveCaseStatus(record, status) {
                 await ProtectStore.manageSharedCase({ ...statusUpdate, archived: false }, 'restore');
             }
         }
-        movedToArchive = archived;
-        feedback.textContent = archived
-            ? `${record.client} was moved to Archived.`
-            : `Case status changed to ${status}.`;
+        feedback.textContent = `Case status changed to ${status}.`;
     } catch {
         feedback.textContent = 'Could not complete the status change. Refresh the records and try again.';
     } finally {
         savingStatuses.delete(record.caseId);
         records = ProtectStore.load();
-        if (movedToArchive) {
-            currentView = 'archived';
-            byId('status-filter').value = '';
-        }
         render();
-        if (movedToArchive) {
-            recordListBox.querySelector(`[data-case-id="${CSS.escape(record.caseId)}"]`)
-                ?.scrollIntoView({ block: 'nearest' });
-        }
     }
 }
 
@@ -520,7 +505,7 @@ function render() {
     });
 
     const archived = currentView === 'archived';
-    const archivedCount = records.filter(record => ProtectStore.caseStatus(record) === 'Terminated').length;
+    const archivedCount = records.filter(record => record.archived).length;
     byId('active-count').textContent = records.length - archivedCount;
     byId('archived-count').textContent = archivedCount;
     byId('records-page').classList.toggle('archive-view', archived);
@@ -549,7 +534,7 @@ function render() {
 
 function applyStatusFilter() {
     const status = byId('status-filter').value;
-    if (status) currentView = status === 'Terminated' ? 'archived' : 'active';
+    if (status && status !== 'Terminate') currentView = 'active';
     recordListBox.scrollTop = 0;
     render();
 }

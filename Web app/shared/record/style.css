@@ -613,7 +613,7 @@ body main .filters select:not([multiple])::picker-icon {
     font-weight: 700;
 }
 
-.status-terminated {
+.status-terminate {
     background: transparent;
     color: #67349a;
     font-weight: 700;
@@ -621,7 +621,7 @@ body main .filters select:not([multiple])::picker-icon {
 
 .status-compliant::before, .status-active-supervision::before,
 .status-absconding-probationer::before, .status-under-investigation::before,
-.status-terminated::before {
+.status-terminate::before {
     content: '';
     display: inline-block;
     width: 7px;

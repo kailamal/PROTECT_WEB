@@ -226,7 +226,7 @@ function renderCaseSummary(period) {
     const statusKeys = new Map([
         ['Active Supervision', 'active'],
         ['Under Investigation', 'investigation'],
-        ['Terminated', 'terminated'],
+        ['Terminate', 'terminated'],
         ['Absconding probationer', 'absconding']
     ]);
     const counts = { active: 0, terminated: 0, absconding: 0, investigation: 0 };

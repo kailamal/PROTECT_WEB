@@ -150,7 +150,7 @@ if (!client) {
             complied: ['', 'Yes', 'No'],
             category: ['', 'Probation Integration', 'Probation Supervision'],
             supervision: ['Probation', 'Parole'],
-            status: ['', 'Absconding probationer', 'Active Supervision', 'Under Investigation']
+            status: ['', 'Absconding probationer', 'Active Supervision', 'Under Investigation', 'Terminate']
         };
         if (['rehab', 'status', 'complied'].includes(key) && client[key] && !options[key].includes(client[key])) {
             options[key].push(client[key]);
@@ -203,7 +203,7 @@ if (!client) {
     byId('edit-button').addEventListener('click', () => {
         editFields.forEach(([, key]) => {
             const field = editForm.elements.namedItem(key);
-            field.value = client[key] ?? '';
+            field.value = key === 'status' ? (ProtectStore.caseStatus(client) || '') : (client[key] ?? '');
             if (field.type === 'date') window.ProtectCalendar?.refresh(field);
         });
         editForm.querySelectorAll('.case-edit-section').forEach((section, index) => {

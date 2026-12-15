@@ -41,11 +41,14 @@ window.ProtectStore = (() => {
     function refresh() {
         if (pendingRefresh) return pendingRefresh;
         const version = changeVersion;
-        pendingRefresh = Promise.all([
-            readPages(() => cases().select('id,client_name,officer_id,supervision,status,archived,created_at,revision,details')
-                .order('created_at', { ascending: false }).order('id')),
-            db().rpc('office_documents')
-        ]).then(([caseRows, documentRows]) => {
+        pendingRefresh = db().rpc('sync_terminated_cases').then(({ error }) => {
+            if (error) throw error;
+            return Promise.all([
+                readPages(() => cases().select('id,client_name,officer_id,supervision,status,archived,created_at,revision,details')
+                    .order('created_at', { ascending: false }).order('id')),
+                db().rpc('office_documents')
+            ]);
+        }).then(([caseRows, documentRows]) => {
             if (version !== changeVersion) return;
             if (documentRows.error) throw documentRows.error;
             const documents = new Map();
@@ -200,7 +203,13 @@ window.ProtectStore = (() => {
         sessionStorage.removeItem(key);
     }
     function caseStatus(record) {
-        return record.archived ? 'Terminated' : record.status;
+        if (record.archived || record.status === 'Terminated' || record.status === 'Terminate') return 'Terminate';
+        const endDate = record.end;
+        if (typeof endDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
+            const today = manilaDate.format(new Date());
+            if (endDate.slice(0, 7) === today.slice(0, 7) && endDate >= today) return 'Terminate';
+        }
+        return record.status;
     }
     const manilaDate = new Intl.DateTimeFormat('sv-SE', {
         timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit'
