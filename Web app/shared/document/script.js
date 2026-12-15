@@ -1,10 +1,5 @@
 'use strict';
 
-import { getDocument, GlobalWorkerOptions } from '../node_modules/pdfjs-dist/build/pdf.mjs';
-
-GlobalWorkerOptions.workerSrc = new URL('../node_modules/pdfjs-dist/build/pdf.worker.mjs', import.meta.url).href;
-GlobalWorkerOptions.rendererSrc = new URL('../node_modules/pdfjs-dist/build/pdf.renderer.mjs', import.meta.url).href;
-
 let documents = [];
 
 const byId = id => document.getElementById(id);
@@ -105,45 +100,11 @@ async function showPreview(file) {
         if (!contents) throw new Error('Stored document file is unavailable');
 
         const type = String(file.type).toUpperCase();
-        if (type === 'PDF') {
-            pdfDocument.hidden = false;
-            const pdf = await getDocument({ data: await contents.arrayBuffer() }).promise;
-            if (renderVersion !== previewRenderVersion) return;
-
-            const outputScale = Math.min(window.devicePixelRatio || 1, 2);
-            for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
-                message.textContent = `Rendering page ${pageNumber} of ${pdf.numPages}…`;
-                const page = await pdf.getPage(pageNumber);
-                if (renderVersion !== previewRenderVersion) return;
-
-                const baseViewport = page.getViewport({ scale: 1 });
-                const viewport = page.getViewport({
-                    scale: Math.max(0.1, (pdfDocument.clientWidth - 20) / baseViewport.width)
-                });
-                const canvas = document.createElement('canvas');
-                const context = canvas.getContext('2d', { alpha: false });
-                if (!context) throw new Error('Unable to create a PDF page canvas');
-                canvas.className = 'pdf-document-page';
-                canvas.width = Math.ceil(viewport.width * outputScale);
-                canvas.height = Math.ceil(viewport.height * outputScale);
-                canvas.setAttribute('role', 'img');
-                canvas.setAttribute('aria-label', `Page ${pageNumber} of ${pdf.numPages}`);
-                pdfDocument.append(canvas);
-                await page.render({
-                    canvasContext: context,
-                    viewport,
-                    transform: outputScale === 1 ? null : [outputScale, 0, 0, outputScale, 0, 0]
-                }).promise;
-                if (renderVersion !== previewRenderVersion) return;
-            }
-            message.textContent = '';
-            message.hidden = true;
-            return;
-        }
-
         if (!['JPG', 'JPEG', 'PNG'].includes(type)) {
-            message.textContent = 'This file type cannot be previewed in the browser.';
-            return;
+            if (type !== 'PDF') {
+                message.textContent = 'This file type cannot be previewed in the browser.';
+                return;
+            }
         }
 
         preview.title = `Preview of ${file.name}`;
@@ -228,6 +189,13 @@ function render() {
     fitDocumentListAboveProfile();
 }
 
+function showLoadError(error) {
+    console.error('Unable to load documents:', error);
+    byId('empty-state').hidden = false;
+    byId('empty-state-message').textContent = 'Documents could not be loaded. Refresh the page or contact your administrator.';
+    byId('document-count').textContent = 'Unable to load documents';
+}
+
 byId('search').addEventListener('input', () => { page = 1; render(); });
 byId('category-filter').addEventListener('change', () => { page = 1; render(); });
 byId('previous').addEventListener('click', () => { page--; render(); });
@@ -264,7 +232,13 @@ const params = new URLSearchParams(location.search);
 const requestedFile = params.get('file');
 byId('search').value = params.get('case') || '';
 
-function renderPage() {
+async function renderPage() {
+    try {
+        await ProtectStore.refresh();
+    } catch (error) {
+        showLoadError(error);
+        return;
+    }
     render();
     if (!requestedFile) return;
     const file = documents.find(entry => String(entry.id) === requestedFile);
@@ -277,9 +251,9 @@ function renderPage() {
     }
 }
 
-if (window.ProtectAuthReady) renderPage();
+if (window.ProtectAuthReady) void renderPage();
 else window.addEventListener('protect-auth-ready', renderPage, { once: true });
-window.addEventListener('protect-cases-updated', render);
+window.addEventListener('protect-cases-updated', () => { void renderPage(); });
 window.addEventListener('resize', fitDocumentListAboveProfile);
 window.addEventListener('load', fitDocumentListAboveProfile);
 window.addEventListener('pagehide', () => {
