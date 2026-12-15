@@ -1,0 +1,68 @@
+@property --scrollbar-thumb {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --scrollbar-track {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+:where(*) {
+    --scrollbar-thumb: transparent;
+    --scrollbar-track: transparent;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb, transparent) var(--scrollbar-track, transparent);
+}
+
+.scrollbar-visible {
+    --scrollbar-thumb: #ad2238;
+    --scrollbar-track: #ad223815;
+}
+
+.scrollbar-fading {
+    transition: --scrollbar-thumb 350ms ease-out, --scrollbar-track 350ms ease-out;
+}
+
+@supports selector(::-webkit-scrollbar) {
+    :where(*) {
+        scrollbar-width: auto;
+        scrollbar-color: auto;
+    }
+
+    ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+    }
+
+    ::-webkit-scrollbar-button {
+        display: none;
+        width: 0;
+        height: 0;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        border: 2px solid transparent;
+        border-radius: 999px;
+        background: var(--scrollbar-thumb);
+        background-clip: padding-box;
+    }
+
+    ::-webkit-scrollbar-track {
+        background-color: var(--scrollbar-track);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scrollbar-fading {
+        transition: none;
+    }
+}
+
+@media (forced-colors: active) {
+    :where(*) {
+        scrollbar-color: auto;
+    }
+}

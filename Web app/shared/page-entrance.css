@@ -1,0 +1,29 @@
+@keyframes page-panel-pop {
+    from {
+        opacity: 0;
+        translate: 0 8px;
+        scale: 0.97;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    [data-panel-entrance] {
+        animation: page-panel-pop 350ms cubic-bezier(0.22, 1, 0.36, 1) var(--panel-delay, 0ms) backwards;
+    }
+
+    html:is(.auth-pending, .page-transitioning) [data-panel-entrance] {
+        animation-play-state: paused;
+    }
+
+    [data-panel-entrance="2"] { --panel-delay: 95ms; }
+    [data-panel-entrance="3"] { --panel-delay: 190ms; }
+    [data-panel-entrance="4"] { --panel-delay: 285ms; }
+    [data-panel-entrance="5"] { --panel-delay: 380ms; }
+    [data-panel-entrance="6"] { --panel-delay: 475ms; }
+    [data-panel-entrance="7"] { --panel-delay: 570ms; }
+    [data-panel-entrance="8"] { --panel-delay: 665ms; }
+    [data-panel-entrance="9"] { --panel-delay: 760ms; }
+    [data-panel-entrance="10"] { --panel-delay: 855ms; }
+    [data-panel-entrance="11"] { --panel-delay: 950ms; }
+    [data-panel-entrance="12"] { --panel-delay: 1045ms; }
+}

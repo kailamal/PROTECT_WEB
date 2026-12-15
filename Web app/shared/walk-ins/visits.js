@@ -3,13 +3,11 @@
 window.ProtectVisits = (() => {
     const legacyKey = 'protect-walk-ins-v1';
     const visitFields = 'id,name,purpose,date,time,notes,assigned_staff';
-    const officeDate = new Intl.DateTimeFormat('en-US', {
-        timeZone: 'Asia/Manila', calendar: 'gregory', numberingSystem: 'latn',
-        year: 'numeric', month: '2-digit', day: '2-digit'
+    const officeDate = new Intl.DateTimeFormat('sv-SE', {
+        timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit'
     });
     let sharedVisits = [];
     let pendingRefresh;
-    const visitsAddedDuringRefresh = new Map();
 
     function currentOffice() {
         const office = window.ProtectCurrentUser?.user_metadata?.profile_office;
@@ -17,8 +15,7 @@ window.ProtectVisits = (() => {
     }
 
     function storagePrefix() {
-        const user = window.ProtectCurrentUser;
-        const userId = user?.id;
+        const userId = window.ProtectCurrentUser?.id;
         const office = currentOffice();
         return userId && office ? `protect-walk-ins-v2:${userId}:${office}:` : '';
     }
@@ -82,15 +79,10 @@ window.ProtectVisits = (() => {
     }
 
     async function add(visit) {
-        let { data, error } = await table().insert(visit)
-            .select(visitFields).abortSignal(AbortSignal.timeout(12000)).single();
-        if (error?.code === '23505' && visit.id) {
-            const existing = await table().select(visitFields)
-                .eq('id', visit.id).abortSignal(AbortSignal.timeout(12000)).maybeSingle();
-            if (existing.data) ({ data, error } = existing);
-        }
+        const { data, error } = await table().insert(visit)
+            .select(visitFields).single();
         if (error) throw error;
-        if (pendingRefresh) visitsAddedDuringRefresh.set(data.id, data);
+        await pendingRefresh?.catch(() => {});
         sharedVisits = [data, ...sharedVisits.filter(row => row.id !== data.id)];
     }
 
@@ -99,7 +91,7 @@ window.ProtectVisits = (() => {
         if (previous.length) {
             const { error } = await table().upsert(previous.map(({ id, name, purpose, date, time, notes }) =>
                 ({ id, name, purpose, date, time, notes: notes || '' })),
-                { onConflict: 'id', ignoreDuplicates: true }).abortSignal(AbortSignal.timeout(12000));
+                { onConflict: 'id', ignoreDuplicates: true });
             if (!error) {
                 try {
                     const prefix = storagePrefix();
@@ -118,19 +110,16 @@ window.ProtectVisits = (() => {
         for (let start = 0; ; start += pageSize) {
             const { data, error } = await table().select(visitFields)
                 .order('date', { ascending: false }).order('time', { ascending: false }).order('id')
-                .range(start, start + pageSize - 1).abortSignal(AbortSignal.timeout(12000));
+                .range(start, start + pageSize - 1);
             if (error) throw error;
             visits.push(...data);
             if (data.length < pageSize) break;
         }
-        const fetchedIds = new Set(visits.map(visit => visit.id));
-        sharedVisits = [...visits, ...[...visitsAddedDuringRefresh.values()].filter(visit => !fetchedIds.has(visit.id))];
+        sharedVisits = visits;
     }
 
     function today() {
-        const parts = Object.fromEntries(officeDate.formatToParts(new Date())
-            .map(({ type, value }) => [type, value]));
-        return `${parts.year}-${parts.month}-${parts.day}`;
+        return officeDate.format(new Date());
     }
 
     function formatDate(date) {
@@ -156,7 +145,6 @@ window.ProtectVisits = (() => {
                 status.textContent = 'Could not sync walk-ins. Check your connection and sign-in.';
             } finally {
                 pendingRefresh = null;
-                visitsAddedDuringRefresh.clear();
                 render();
             }
         }

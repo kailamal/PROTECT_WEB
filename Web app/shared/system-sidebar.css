@@ -227,6 +227,14 @@
     opacity: 1;
 }
 
+.avatar:empty,
+.sidebar-avatar:empty,
+.record-avatar:empty,
+.client-avatar:empty,
+.photo-avatar {
+    background: transparent url('default-avatar.svg') center / contain no-repeat;
+}
+
 .sidebar-footer > .nav-link,
 .sidebar-footer > [role="alert"] {
     display: none;
@@ -556,18 +564,18 @@ body .appointments .completion-badge {
         padding: 9px 11px;
     }
 
-    .sidebar:not(.is-expanded) .nav-link {
+    html:not(.sidebar-hover-restored) .sidebar:not(.is-expanded) .nav-link {
         min-height: 40px;
     }
 
-    .sidebar:not(.is-expanded) .nav-link.active {
+    html:not(.sidebar-hover-restored) .sidebar:not(.is-expanded) .nav-link.active {
         border-color: #ffbd7c;
         background: linear-gradient(135deg, #fff 0%, #fff5eb 100%);
         box-shadow: 0 4px 12px #2c091633;
         color: #741726;
     }
 
-    .sidebar.is-expanded {
+    :is(.sidebar.is-expanded, .sidebar-hover-restored .sidebar) {
         align-items: stretch;
         width: 270px;
         padding: 12px 14px 10px;
@@ -598,17 +606,17 @@ body .appointments .completion-badge {
         overflow: hidden;
     }
 
-    .sidebar.is-expanded .brand {
+    :is(.sidebar.is-expanded, .sidebar-hover-restored .sidebar) .brand {
         width: auto;
         padding: 0 4px 13px 1px;
     }
 
-    .sidebar.is-expanded .brand-link {
+    :is(.sidebar.is-expanded, .sidebar-hover-restored .sidebar) .brand-link {
         justify-content: flex-start;
         gap: 8px;
     }
 
-    .sidebar.is-expanded .brand-link > span {
+    :is(.sidebar.is-expanded, .sidebar-hover-restored .sidebar) .brand-link > span {
         position: static;
         width: auto;
         height: auto;
@@ -619,13 +627,13 @@ body .appointments .completion-badge {
         letter-spacing: .3px;
     }
 
-    .sidebar.is-expanded .seal {
+    :is(.sidebar.is-expanded, .sidebar-hover-restored .sidebar) .seal {
         width: 46px;
         height: 46px;
         transform: translateY(4px);
     }
 
-    .sidebar.is-expanded .brand p {
+    :is(.sidebar.is-expanded, .sidebar-hover-restored .sidebar) .brand p {
         display: block;
         width: 234px;
         margin: 8px 0 9px;
@@ -634,13 +642,13 @@ body .appointments .completion-badge {
         line-height: 1.35;
     }
 
-    .sidebar.is-expanded .navigation {
+    :is(.sidebar.is-expanded, .sidebar-hover-restored .sidebar) .navigation {
         align-items: stretch;
         gap: 7px;
         padding-top: 3px;
     }
 
-    .sidebar.is-expanded .nav-link {
+    :is(.sidebar.is-expanded, .sidebar-hover-restored .sidebar) .nav-link {
         justify-content: flex-start;
         gap: 10px;
         width: 100%;
@@ -655,14 +663,14 @@ body .appointments .completion-badge {
         white-space: nowrap;
     }
 
-    .sidebar.is-expanded .nav-link::before {
+    :is(.sidebar.is-expanded, .sidebar-hover-restored .sidebar) .nav-link::before {
         position: static;
         width: 20px;
         height: 20px;
         background-color: currentColor;
     }
 
-    .sidebar.is-expanded .nav-link.active {
+    :is(.sidebar.is-expanded, .sidebar-hover-restored .sidebar) .nav-link.active {
         border-color: #ffbd7c;
         background: linear-gradient(135deg, #fff 0%, #fff5eb 100%);
         box-shadow: 0 4px 12px #2c091633;
@@ -670,18 +678,18 @@ body .appointments .completion-badge {
         font-weight: 600;
     }
 
-    .sidebar.is-expanded .nav-link:hover:not(.active) {
+    :is(.sidebar.is-expanded, .sidebar-hover-restored .sidebar) .nav-link:hover:not(.active) {
         border-color: #ffbd7c;
         background: linear-gradient(135deg, #ffffff2b, #ffbd7c30);
         box-shadow: inset 0 1px #ffffff30, 0 4px 12px #2c091633;
     }
 
-    .sidebar.is-expanded .sidebar-footer {
+    :is(.sidebar.is-expanded, .sidebar-hover-restored .sidebar) .sidebar-footer {
         width: 100%;
         padding-top: 11px;
     }
 
-    .sidebar.is-expanded .officer {
+    :is(.sidebar.is-expanded, .sidebar-hover-restored .sidebar) .officer {
         justify-content: flex-start;
         gap: 9px;
         padding: 9px 6px;
@@ -689,16 +697,16 @@ body .appointments .completion-badge {
         background: #ffffff20;
     }
 
-    .sidebar.is-expanded .officer[aria-current="page"] {
+    :is(.sidebar.is-expanded, .sidebar-hover-restored .sidebar) .officer[aria-current="page"] {
         outline: none;
     }
 
-    .sidebar.is-expanded .officer > div:last-child {
+    :is(.sidebar.is-expanded, .sidebar-hover-restored .sidebar) .officer > div:last-child {
         display: block;
         min-width: 0;
     }
 
-    .sidebar.is-expanded .officer-name {
+    :is(.sidebar.is-expanded, .sidebar-hover-restored .sidebar) .officer-name {
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -706,7 +714,7 @@ body .appointments .completion-badge {
         font-size: 12px;
     }
 
-    .sidebar.is-expanded .officer-role {
+    :is(.sidebar.is-expanded, .sidebar-hover-restored .sidebar) .officer-role {
         padding-top: 3px;
         color: #ffffffbf;
         font-size: 10px;
@@ -719,8 +727,51 @@ body .appointments .completion-badge {
 
 .page-header,
 .profile-header,
-.client-header {
+.client-header,
+.document-detail-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 10;
+}
+
+.pinned-page-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 10;
+    display: flow-root;
+    padding-block-start: var(--page-header-inset);
+    background: linear-gradient(#fff var(--page-header-inset), transparent var(--page-header-inset));
+}
+
+.pinned-page-header > .page-header {
     position: relative;
+}
+
+.pinned-page-header::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: calc(-1 * var(--page-header-fade-overhang, 16px));
+    height: var(--page-header-fade-height, 40px);
+    background: linear-gradient(to bottom, #fff 6px, transparent);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 180ms ease-out;
+}
+
+.pinned-page-header.is-scrolled::after {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pinned-page-header::after {
+        content: none;
+    }
+}
+
+.page-header,
+.profile-header,
+.client-header {
     isolation: isolate;
     display: flex;
     align-items: center;

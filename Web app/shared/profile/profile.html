@@ -4,24 +4,27 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>
-            My profile | P.R.O.T.E.C.T
+            My profile | PROTECT
         </title>
         <link rel="stylesheet" href="../record/style.css">
-        <link rel="stylesheet" href="style.css">
+        <link rel="stylesheet" href="style.css?v=account-activity-platform-date-v2">
+        <link rel="stylesheet" href="../page-entrance.css">
+        <script src="../page-entrance.js?v=sidebar-hover-handoff"></script>
+        <link rel="stylesheet" href="../system-sidebar.css?v=sidebar-hover-handoff">
+        <link rel="stylesheet" href="../system-select.css?v=shared-select-1">
+        <link rel="stylesheet" href="../system-calendar.css">
+        <script src="../system-header.js?v=3" defer></script>
+        <script src="../system-select.js?v=shared-select-1" defer></script>
+        <script src="../system-calendar.js?v=1" defer></script>
         <style>
             html.auth-pending body { background-color: #fff7f1; }
-            html.auth-pending :is(main, dialog, .sidebar-footer) { visibility: hidden; opacity: 0; }
+            html.auth-pending :is(main, dialog) { visibility: hidden; opacity: 0; }
         </style>
         <script>
             document.documentElement.classList.add('auth-pending');
-            window.addEventListener('pagereveal', ({ viewTransition }) => {
-                if (!viewTransition) return;
-                const timeout = setTimeout(() => viewTransition.skipTransition(), 2500);
-                const clear = () => clearTimeout(timeout);
-                viewTransition.finished.then(clear, clear);
-            });
         </script>
-        <link rel="stylesheet" href="../system-sidebar.css?v=dashboard-ready-transition">
+        <link rel="stylesheet" href="../system-scrollbar.css">
+        <script src="../system-scrollbar.js" defer></script>
     </head>
 
     <body>
@@ -43,19 +46,19 @@
             </header>
 
             <nav class="navigation" aria-label="Main navigation">
-                <a class="nav-link" href="../overview/overview.html">
+                <a class="nav-link" href="../overview/overview.html" title="Overview">
                     Overview
                 </a>
-                <a class="nav-link" href="../record/record.html">
+                <a class="nav-link" href="../record/record.html" title="Records">
                     Records
                 </a>
-                <a class="nav-link" href="../document/document.html">
+                <a class="nav-link" href="../document/document.html" title="Documents">
                     Documents
                 </a>
-                <a class="nav-link" href="../walk-ins/walk-in.html">
+                <a class="nav-link" href="../walk-ins/walk-in.html" title="Walk-ins">
                     Walk-ins
                 </a>
-                <a class="nav-link" href="../analytics/analytics.html">
+                <a class="nav-link" href="../analytics/analytics.html" title="Analytics">
                     Analytics
                 </a>
             </nav>
@@ -70,34 +73,53 @@
                         <p class="officer-role">
                             Account
                         </p>
-                        <span class="office-location">Digos City Parole &amp; Probation Office</span>
                     </div>
                 </div>
             </footer>
 
+            <script src="../sidebar-identity.js"></script>
         </aside>
 
         <main class="records-page profile-page">
             <header class="profile-header">
-                <h1>My profile</h1>
-                <p>Review your account status and access for this workspace.</p>
+                <div class="heading">
+                    <h1>My profile</h1>
+                    <p>Review your account status and access for this workspace.</p>
+                </div>
             </header>
 
-            <div class="profile-layout">
+            <section class="profile-layout" aria-label="Account overview">
                 <div class="profile-identity-column">
-                    <section class="profile-card account-identity" aria-labelledby="profile-account">
-                        <svg class="profile-avatar" viewBox="0 0 64 64" aria-hidden="true">
-                            <circle class="profile-avatar-ring" cx="32" cy="32" r="27"></circle>
-                            <circle class="profile-avatar-person" cx="32" cy="24" r="8"></circle>
-                            <path class="profile-avatar-person" d="M16 51c1.6-9.2 7.3-15 16-15s14.4 5.8 16 15"></path>
-                        </svg>
+                    <section class="profile-card account-identity" data-panel-entrance="1" aria-labelledby="profile-account">
+                        <button class="profile-avatar-button" type="button" data-profile-picture-button aria-label="Add profile picture">
+                            <img class="profile-avatar" data-profile-picture-placeholder src="../default-avatar.svg" alt="">
+                            <img class="profile-avatar profile-avatar-image" data-profile-picture hidden alt="">
+                        </button>
+                        <input id="profile-picture-input" type="file" accept="image/jpeg,image/png" hidden>
+                        <p class="profile-picture-hint" data-profile-picture-status aria-live="polite">Click to add or change your picture. Saved to your account.</p>
+                        <p class="profile-picture-error" data-profile-picture-error role="alert"></p>
                         <div class="account-identity-details">
-                            <h2 id="profile-account" data-account-email>Signed-in account</h2>
-                            <span class="office-location">Digos City Parole &amp; Probation Office</span>
+                            <h2 id="profile-account">Signed-in account</h2>
+                            <p class="account-role" id="profile-account-email" hidden></p>
+                            <p class="account-role" data-account-role>Role not assigned</p>
                         </div>
                         <span class="account-badge">Signed in</span>
+                        <div class="account-office-field">
+                            <div class="account-office-select">
+                                <select id="profile-office-select" aria-label="City office" disabled>
+                                    <option value="" selected disabled>Choose office</option>
+                                    <option value="digos">Digos City Office</option>
+                                    <option value="davao">Davao City Office</option>
+                                    <option value="tagum">Tagum City Office</option>
+                                    <option value="bansalan">Bansalan City Office</option>
+                                </select>
+                                <span class="account-office-arrow" aria-hidden="true"></span>
+                            </div>
+                            <p class="account-office-status" id="profile-office-status" role="status"></p>
+                        </div>
+                        <button class="account-edit-trigger" id="account-edit-open" type="button" aria-haspopup="dialog">Edit account</button>
+                        <p class="account-edit-status" id="account-edit-status" role="status"></p>
                     </section>
-
                     <footer class="profile-actions">
                         <p>Logging out ends this session and returns you to sign-in.</p>
                         <p class="form-error" data-sign-out-error role="alert"></p>
@@ -107,35 +129,122 @@
                         </div>
                     </footer>
                 </div>
+
                 <div class="profile-right-column">
-                    <section class="profile-card account-status" aria-labelledby="account-status-title">
-                        <h2 id="account-status-title">Account status</h2>
-                        <dl>
-                            <div class="account-status-item">
-                                <dt>Account access</dt>
-                                <dd class="account-access">Signed in</dd>
-                            </div>
-                            <div class="account-status-item">
-                                <dt>Role permissions</dt>
-                                <dd>&mdash;</dd>
-                            </div>
-                            <div class="account-status-item">
-                                <dt>Document management</dt>
-                                <dd>&mdash;</dd>
-                            </div>
-                            <div class="account-status-item">
-                                <dt>Session security</dt>
-                                <dd>&mdash;</dd>
-                            </div>
-                        </dl>
+                    <div class="account-status-row">
+                        <section class="profile-card account-status" data-panel-entrance="2" aria-labelledby="account-status-title">
+                            <h2 id="account-status-title">Account status</h2>
+                            <dl>
+                                <div class="account-status-item">
+                                    <dt>Account access</dt>
+                                    <dd class="account-access" id="account-access">Signed in</dd>
+                                </div>
+                                <div class="account-status-item">
+                                    <dt>Account role</dt>
+                                    <dd id="account-status-role">Role not assigned</dd>
+                                </div>
+                                <div class="account-status-item">
+                                    <dt>Document management</dt>
+                                    <dd id="profile-document-access">View and preview</dd>
+                                </div>
+                                <div class="account-status-item">
+                                    <dt>Session security</dt>
+                                    <dd id="profile-session-security">Authenticated</dd>
+                                </div>
+                            </dl>
+                        </section>
+
+                        <section class="profile-card account-activity" data-panel-entrance="3" aria-labelledby="account-activity-title" hidden>
+                            <h2 id="account-activity-title">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="9" cy="7" r="4"></circle>
+                                    <path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                </svg>
+                                <span>Sign-in &amp; office activity</span>
+                                <label class="date-picker account-activity-date-picker">
+                                    <span class="sr-only">Filter activity by date</span>
+                                    <input autocomplete="off" type="date" id="account-activity-date">
+                                </label>
+                            </h2>
+                            <p id="account-activity-error" class="account-activity-error" role="alert" hidden></p>
+                            <ul id="account-activity-list" class="account-activity-list" aria-label="Sign-in and office activity" hidden></ul>
+                        </section>
+                    </div>
+
+                    <section class="profile-summary" aria-label="Your workspace totals">
+                        <div class="profile-stat-list">
+                            <article class="profile-card profile-stat" data-panel-entrance="3">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M3 7h7l2 2h9v10H3z"></path>
+                                </svg>
+                                <strong id="profile-document-count">&mdash;</strong>
+                                <span>Documents added</span>
+                            </article>
+                            <article class="profile-card profile-stat" data-panel-entrance="4">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M3 7h7l2 2h9v10H3z"></path>
+                                    <path d="m8 14 2 2 5-5"></path>
+                                </svg>
+                                <strong id="profile-active-count">&mdash;</strong>
+                                <span>Active cases handled</span>
+                            </article>
+                            <article class="profile-card profile-stat" data-panel-entrance="5">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M4 4h16v5H4zM6 9v11h12V9M10 13h4"></path>
+                                </svg>
+                                <strong id="profile-archived-count">&mdash;</strong>
+                                <span>Archived cases</span>
+                            </article>
+                        </div>
+                        <section class="profile-card recent-activity" data-panel-entrance="6" aria-labelledby="recent-activity-title">
+                            <h2 id="recent-activity-title">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="9"></circle>
+                                    <path d="M12 7v5l3 2"></path>
+                                </svg>
+                                Recent activity
+                            </h2>
+                            <p id="recent-activity-state" role="status">Loading recent activity…</p>
+                            <ul id="recent-activity-list" class="recent-activity-list" aria-label="Latest additions" hidden></ul>
+                        </section>
                     </section>
-                </div>
-            </div>
+                </section>
+            </section>
         </main>
 
+        <dialog class="account-edit" id="account-edit" aria-labelledby="account-edit-title">
+            <h2 id="account-edit-title">Edit account</h2>
+            <form id="account-edit-form">
+                <label for="account-edit-name">Display name</label>
+                <input id="account-edit-name" type="text" autocomplete="name" autofocus maxlength="100" required>
+                <label for="account-edit-role">Role</label>
+                <select id="account-edit-role" required>
+                    <option value="" disabled>Select a role</option>
+                    <option value="officer">Officer</option>
+                    <option value="supervising_in_charge">Supervising in-charge</option>
+                </select>
+                <p class="form-error" id="account-edit-error" role="alert"></p>
+                <div class="account-edit-actions">
+                    <button type="button" class="button secondary" id="account-edit-cancel">Cancel</button>
+                    <button type="submit" class="button primary">Save changes</button>
+                </div>
+            </form>
+        </dialog>
+
+        <dialog class="account-activity-alert" id="account-activity-alert" aria-labelledby="account-activity-alert-title">
+            <h2 id="account-activity-alert-title">Account activity alert</h2>
+            <p id="account-activity-alert-message"></p>
+            <p id="account-activity-alert-error" class="account-activity-alert-error" role="alert" hidden></p>
+            <form method="dialog">
+                <button class="button primary" id="account-activity-alert-acknowledge" type="button">Got it</button>
+            </form>
+        </dialog>
+
+        <script src="script.js?v=office-isolation-transfer-alert-v1"></script>
         <script src="../auth/vendor/supabase-2.49.8.js"></script>
         <script src="../auth/config.js"></script>
-        <script src="../auth/client.js"></script>
-        <script src="../auth/guard.js?v=office-presence-v1"></script>
+        <script src="../auth/client.js?v=profile-picture-storage"></script>
+        <script src="../auth/guard.js?v=account-office-presence-v1"></script>
     </body>
 </html>

@@ -1,75 +1,145 @@
 'use strict';
 
 window.ProtectStore = (() => {
+    const key = 'protect-records-v2';
     let records = [];
-    let loadError = null;
-    let sharedDocumentCount = null;
+    let pendingRefresh;
+    let changeVersion = 0;
     const db = () => window.ProtectAuth.client;
-    const table = () => db().from('cases');
+    const cases = () => db().from('cases');
 
+    function profileName(user) {
+        const name = user?.user_metadata?.full_name || user?.user_metadata?.name;
+        return typeof name === 'string' ? name.trim() : '';
+    }
+
+    function officerLabel(record) {
+        const user = window.ProtectCurrentUser;
+        const isCurrentOfficer = user && (record.officerId
+            ? record.officerId === user.id
+            : Boolean(user.email) && record.officer === user.email);
+        return (isCurrentOfficer && profileName(user)) || record.officerName || record.officer;
+    }
+
+    function legacyRecords() {
+        try {
+            const saved = JSON.parse(sessionStorage.getItem(key));
+            if (Array.isArray(saved)) return saved;
+        } catch (error) { /* Storage may be unavailable when opening local files. */ }
+        return [];
+    }
     async function readPages(makeQuery) {
         const rows = [];
-        const pageSize = 100;
-        for (let offset = 0; ; offset += pageSize) {
-            const { data, error } = await makeQuery().range(offset, offset + pageSize - 1);
+        for (let offset = 0; ; offset += 100) {
+            const { data, error } = await makeQuery().range(offset, offset + 99);
             if (error) throw error;
             rows.push(...data);
-            if (data.length < pageSize) return rows;
+            if (data.length < 100) return rows;
         }
     }
 
-    async function refresh() {
-        records = [];
-        loadError = null;
-        try {
-            const [cases, documents] = await Promise.all([
-                readPages(() => table().select('id, client_name, officer_id, supervision, status, archived, created_at, revision, details')
-                    .order('created_at', { ascending: false }).order('id')),
-                window.ProtectDocumentFiles ? readPages(() => db().from('documents')
-                    .select('id, case_id, storage_path, name, sender, file_type, size_bytes, created_at, category, version, archived')
-                    .order('created_at', { ascending: false }).order('id')) : []
-            ]);
-            const filesByCase = new Map();
-            for (const row of documents) {
-                if (!filesByCase.has(row.case_id)) filesByCase.set(row.case_id, []);
-                filesByCase.get(row.case_id).push({
-                    id: row.id, path: row.storage_path, name: row.name, sender: row.sender,
-                    type: row.file_type || row.name.split('.').pop().toUpperCase().replace(/^JPEG$/, 'JPG'),
-                    size: window.ProtectDocumentFiles.formatSize(row.size_bytes), updated: row.created_at,
-                    category: row.category, version: row.version, archived: row.archived
-                });
+    function refresh() {
+        if (pendingRefresh) return pendingRefresh;
+        const version = changeVersion;
+        pendingRefresh = Promise.all([
+            readPages(() => cases().select('id,client_name,officer_id,supervision,status,archived,created_at,revision,details')
+                .order('created_at', { ascending: false }).order('id')),
+            readPages(() => db().from('documents')
+                .select('id,case_id,storage_path,name,sender,file_type,size_bytes,created_at,category,version,archived')
+                .order('created_at', { ascending: false }).order('id'))
+        ]).then(([caseRows, documentRows]) => {
+            if (version !== changeVersion) return;
+            const documents = new Map();
+            for (const row of documentRows) {
+                if (!documents.has(row.case_id)) documents.set(row.case_id, []);
+                documents.get(row.case_id).push(window.ProtectDocumentFiles.fromRow(row));
             }
-            records = cases.map(row => ({
-                ...row.details, caseId: row.id, createdAt: row.created_at, revision: row.revision,
+            records = caseRows.map(row => ({
+                ...row.details, caseId: row.id, officerId: row.officer_id, revision: row.revision,
                 client: row.client_name, supervision: row.supervision, archived: row.archived,
-                status: row.details.status ?? row.status,
+                status: row.details.status ?? row.status, createdAt: row.created_at,
                 officer: row.details.officer || (row.officer_id === window.ProtectCurrentUser.id
                     ? window.ProtectCurrentUser.email : 'Assigned officer'),
-                documents: filesByCase.get(row.id) || []
+                documents: documents.get(row.id) || []
             }));
-        } catch (error) {
-            loadError = error;
-        }
+        }).finally(() => { pendingRefresh = null; });
+        return pendingRefresh;
     }
 
     function caseFields(record) {
-        const { caseId, client, supervision, archived, createdAt, revision, documents, ...details } = record;
-        return { client_name: client, supervision, archived: Boolean(archived), details };
+        const { caseId, client, officerId, supervision, archived, createdAt, revision, documents, ...details } = record;
+        return { client_name: client, supervision: supervision || 'Probation', archived: Boolean(archived), details };
     }
 
-    async function create(record) {
-        const revision = crypto.randomUUID();
-        const { error } = await table().insert({ id: record.caseId, ...caseFields(record), revision });
+    function newCaseRows(newRecords) {
+        const profile = window.ProtectCurrentUser;
+        return newRecords.map(record => {
+            record.revision = crypto.randomUUID();
+            record.officerId = profile.id;
+            record.officer = profile.email;
+            record.officerName = profileName(profile);
+            return { id: record.caseId, created_at: record.createdAt, revision: record.revision, ...caseFields(record) };
+        });
+    }
+
+    async function createMany(newRecords) {
+        const rows = newCaseRows(newRecords);
+        const { error } = await cases().insert(rows);
         if (error) throw error;
-        record.revision = revision;
+        changeVersion++;
+        records = [...newRecords, ...records];
+    }
+
+    async function saveImport(additions, replacements) {
+        const updatedRecords = replacements.map(record => ({
+            ...record, revision: crypto.randomUUID()
+        }));
+        const { error } = await db().rpc('save_case_import', {
+            new_cases: newCaseRows(additions),
+            replacement_cases: updatedRecords.map((record, index) => ({
+                id: record.caseId, expected_revision: replacements[index].revision,
+                revision: record.revision, ...caseFields(record)
+            }))
+        });
+        if (error) throw error;
+
+        changeVersion++;
+        const updatedById = new Map(updatedRecords.map(record => [record.caseId, record]));
+        records = [...additions, ...records.map(record => updatedById.get(record.caseId) || record)];
     }
 
     async function update(record) {
-        const nextVersion = crypto.randomUUID();
-        const { error } = await table().update({ ...caseFields(record), revision: nextVersion })
+        const revision = crypto.randomUUID();
+        const { error } = await cases().update({ ...caseFields(record), revision })
             .eq('id', record.caseId).eq('revision', record.revision).select('id').single();
         if (error) throw error;
-        record.revision = nextVersion;
+        acceptUpdate(record, revision);
+    }
+
+    async function updateSharedOverview(record, changes) {
+        const { data: revision, error } = await db().rpc('update_shared_case_overview', {
+            case_ref: record.caseId, expected_revision: record.revision, overview_changes: changes
+        });
+        if (error) throw error;
+        acceptUpdate(record, revision);
+    }
+
+    function acceptUpdate(record, revision) {
+        changeVersion++;
+        record.revision = revision;
+        records = records.map(entry => entry.caseId === record.caseId ? record : entry);
+    }
+
+    async function manageSharedCase(record, action) {
+        const { data, error } = await db().rpc('manage_shared_case', {
+            case_ref: record.caseId, expected_revision: record.revision, case_action: action
+        });
+        if (error) throw error;
+        if (action === 'delete') {
+            forgetCase(record);
+            return data.paths;
+        }
+        acceptUpdate(record, data.revision);
     }
 
     async function remove(record) {
@@ -77,91 +147,68 @@ window.ProtectStore = (() => {
             case_ref: record.caseId, expected_revision: record.revision
         });
         if (error) throw error;
+        forgetCase(record);
         return data;
     }
 
+    function forgetCase(record) {
+        changeVersion++;
+        records = records.filter(entry => entry.caseId !== record.caseId);
+    }
+
+    async function moveLegacyRecords() {
+        const previous = legacyRecords();
+        if (previous.length === 0) return;
+        const office = window.ProtectCurrentUser?.user_metadata?.profile_office;
+        if (typeof office !== 'string' || office.trim().toLowerCase() !== 'digos') {
+            throw new Error('Legacy browser records must be moved while Digos is selected.');
+        }
+        const rows = previous.map(record => ({
+            id: record.caseId,
+            created_at: record.createdAt || new Date().toISOString(),
+            ...caseFields({
+                ...record,
+                officer: window.ProtectCurrentUser.email,
+                officerName: profileName(window.ProtectCurrentUser)
+            })
+        }));
+        const { error } = await cases().upsert(rows, { onConflict: 'id', ignoreDuplicates: true });
+        if (error) throw error;
+        for (const record of previous) {
+            for (const document of record.documents || []) {
+                await window.ProtectDocumentFiles.moveLegacy(record.caseId, document);
+            }
+        }
+        changeVersion++;
+        if (pendingRefresh) await pendingRefresh.catch(() => {});
+        await refresh();
+        sessionStorage.removeItem(key);
+    }
     function caseStatus(record) {
         return record.archived ? 'Terminated' : record.status;
     }
-
     const manilaDate = new Intl.DateTimeFormat('sv-SE', {
         timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit'
     });
-
-    function recordsAddedByDate() {
+    function recordDate(record) {
+        const createdAt = Date.parse(record.createdAt);
+        return Number.isFinite(createdAt) ? manilaDate.format(createdAt) :
+            (typeof record.date === 'string' ? record.date : '');
+    }
+    function completedAppointmentsByDate() {
         const counts = new Map();
         for (const record of records) {
-            const createdAt = Date.parse(record.createdAt);
-            const date = Number.isFinite(createdAt) ? manilaDate.format(createdAt) : record.date;
+            const date = recordDate(record);
             if (date) counts.set(date, (counts.get(date) || 0) + 1);
         }
         return counts;
     }
-
-    function documentsReceivedOn(selectedDate) {
-        if (sharedDocumentCount?.date === selectedDate) return sharedDocumentCount.count;
-        let count = 0;
-        for (const record of records) {
-            for (const document of record.documents) {
-                const createdAt = Date.parse(document.updated);
-                if (Number.isFinite(createdAt) && manilaDate.format(createdAt) === selectedDate) count++;
-            }
-        }
-        return count;
-    }
-
-    function watchDocumentCount(getDate, render) {
-        let pendingDate;
-        let request = 0;
-
-        async function sync() {
-            const profile = window.ProtectCurrentProfile;
-            if (!profile?.is_active || !['administrator', 'supervisor', 'officer'].includes(profile.role)) return;
-            const date = getDate();
-            if (date === pendingDate) return;
-            pendingDate = date;
-            const current = ++request;
-            try {
-                const { data, error } = await db().rpc('shared_document_count', { activity_date: date });
-                if (current === request && !error && Number.isSafeInteger(data)) {
-                    sharedDocumentCount = { date, count: data };
-                    if (date === getDate()) render();
-                }
-            } catch {
-                // Keep the last count while the connection recovers.
-            } finally {
-                if (current === request) pendingDate = undefined;
-            }
-        }
-
-        window.addEventListener('protect-auth-ready', sync);
-        window.addEventListener('focus', sync);
-        window.setInterval(() => { if (!document.hidden) sync(); }, 10000);
-        return sync;
-    }
-
-    function followUpOverdue(record, today = manilaDate.format(new Date())) {
-        if (record.archived || ['Terminated', 'Under Investigation'].includes(record.status) ||
-            record.category === 'Probation Integration' ||
-            (record.supervision !== 'Probation' && record.category !== 'Probation Supervision')) return false;
-
-        const createdAt = Date.parse(record.createdAt);
-        let baseline = record.start || (Number.isFinite(createdAt) ? manilaDate.format(createdAt) : '');
-        for (const attempt of record.followUps || []) {
-            if (attempt.outcome === 'Successful' && attempt.date <= today && attempt.date > baseline) {
-                baseline = attempt.date;
-            }
-        }
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(baseline)) return false;
-        const [year, month, day] = baseline.split('-').map(Number);
-        const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-        const anniversary = new Date(Date.UTC(year, month, Math.min(day, lastDay))).toISOString().slice(0, 10);
-        return today > anniversary;
-    }
-
     return {
-        refresh, load: () => records.slice(), get error() { return loadError; },
-        create, update, remove, caseStatus, recordsAddedByDate, documentsReceivedOn,
-        watchDocumentCount, followUpOverdue
+        load: () => records.slice(), refresh, createMany, saveImport, update, updateSharedOverview, manageSharedCase,
+        remove, legacyRecords, moveLegacyRecords,
+        caseStatus, officerLabel, profileName,
+        recordDate,
+        completedAppointmentsByDate,
+        recordsAddedByDate: completedAppointmentsByDate
     };
 })();

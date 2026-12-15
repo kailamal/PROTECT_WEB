@@ -8,14 +8,13 @@ const submit = form.querySelector('[type="submit"]');
 const password = document.getElementById('password');
 const email = document.getElementById('email');
 const toggle = document.getElementById('toggle-password');
-const clientPlatform = new URLSearchParams(location.search).get('app') === 'mobile' ? 'mobile' : 'web';
 let busy = false;
 
 async function recordSignInActivity(attemptedEmail) {
     try {
         const { error } = await auth.client.rpc('record_sign_in_attempt', {
             attempted_email: attemptedEmail,
-            client_platform: clientPlatform
+            client_platform: 'web'
         });
         if (error) throw error;
     } catch (error) {
@@ -40,7 +39,7 @@ form.addEventListener('submit', async event => {
     event.preventDefault();
     if (busy || !ready()) return;
     const attemptedEmail = email.value.trim();
-    if (!attemptedEmail || !email.checkValidity()) {
+    if (!email.value.trim() || !email.checkValidity()) {
         message('Enter a valid email address before signing in.');
         email.focus();
         return;
@@ -53,11 +52,12 @@ form.addEventListener('submit', async event => {
     busy = true;
     submit.disabled = true;
     form.setAttribute('aria-busy', 'true');
-    message('Signing in...');
+    message('Recording sign-in attempt...');
     try {
         await recordSignInActivity(attemptedEmail);
+        message('Signing in...');
         const { data, error } = await auth.client.auth.signInWithPassword({
-            email: attemptedEmail, password: password.value
+            email: email.value.trim(), password: password.value
         });
         if (error) {
             if (error.code === 'email_not_confirmed') message('Confirm your email address before signing in.');
@@ -70,8 +70,9 @@ form.addEventListener('submit', async event => {
         }
         if (!data.session) { message('No session was returned. Please try again.'); return; }
         password.value = '';
-        location.replace(clientPlatform === 'mobile' ? '../mobileapp/mobile.html' : '../overview/overview.html');
+        location.replace('../overview/overview.html');
     } catch (error) {
+        console.error('Unable to complete sign-in.', error);
         message('Could not reach Supabase. Check your connection and project settings.');
     } finally {
         busy = false;
@@ -119,7 +120,7 @@ document.querySelectorAll('[data-dialog]').forEach(button => {
 });
 
 if (auth?.error) message(auth.error);
-else if (auth?.client) message('Ready to sign in. Enter your email and password.');
+else if (auth?.client) status.textContent = '';
 else message('Authentication did not initialize. Open this page using the local server and reload.');
 window.PROTECT_SIGNIN_READY = true;
 form.addEventListener('invalid', event => {
@@ -135,5 +136,40 @@ if (typeof URLSearchParams !== 'undefined') {
     if (reason && errors[reason]) message(errors[reason]);
 }
 
+const storyShowcase = document.querySelector('.story-showcase');
+if (storyShowcase) {
+    const storySlides = Array.from(storyShowcase.querySelectorAll('.story-slide'));
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let activeStoryIndex = storySlides.findIndex(slide => slide.classList.contains('is-active'));
+    let storyRotationTimer = null;
+
+    function showNextStory() {
+        const previousSlide = storySlides[activeStoryIndex];
+        const nextIndex = (activeStoryIndex + 1) % storySlides.length;
+        const nextSlide = storySlides[nextIndex];
+
+        previousSlide.classList.remove('is-active');
+        previousSlide.classList.add('is-exiting');
+        previousSlide.setAttribute('aria-hidden', 'true');
+        nextSlide.classList.add('is-active');
+        nextSlide.setAttribute('aria-hidden', 'false');
+        activeStoryIndex = nextIndex;
+
+        window.setTimeout(() => previousSlide.classList.remove('is-exiting'), 600);
+    }
+
+    function syncStoryRotation() {
+        if (reducedMotion.matches) {
+            window.clearInterval(storyRotationTimer);
+            storyRotationTimer = null;
+        } else if (storyRotationTimer === null && storySlides.length > 1) {
+            storyRotationTimer = window.setInterval(showNextStory, 5000);
+        }
+    }
+
+    if (activeStoryIndex < 0) activeStoryIndex = 0;
+    syncStoryRotation();
+    reducedMotion.addEventListener('change', syncStoryRotation);
+}
 
 })();

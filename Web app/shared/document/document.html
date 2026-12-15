@@ -4,23 +4,24 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>
-            Documents | P.R.O.T.E.C.T
+            Documents | PROTECT
         </title>
-        <link rel="stylesheet" href="style.css">
+        <link rel="stylesheet" href="style.css?v=document-page-indicator">
+        <link rel="stylesheet" href="../page-entrance.css">
+        <script src="../page-entrance.js?v=sidebar-hover-handoff"></script>
+        <link rel="stylesheet" href="../system-sidebar.css?v=sidebar-hover-handoff">
+        <link rel="stylesheet" href="../system-select.css?v=shared-select-1">
+        <script src="../system-header.js?v=3" defer></script>
+        <script src="../system-select.js?v=shared-select-1" defer></script>
         <style>
             html.auth-pending body { background-color: #fff7f1; }
-            html.auth-pending :is(main, dialog, .sidebar-footer) { visibility: hidden; opacity: 0; }
+            html.auth-pending :is(main, dialog) { visibility: hidden; opacity: 0; }
         </style>
         <script>
             document.documentElement.classList.add('auth-pending');
-            window.addEventListener('pagereveal', ({ viewTransition }) => {
-                if (!viewTransition) return;
-                const timeout = setTimeout(() => viewTransition.skipTransition(), 2500);
-                const clear = () => clearTimeout(timeout);
-                viewTransition.finished.then(clear, clear);
-            });
         </script>
-        <link rel="stylesheet" href="../system-sidebar.css?v=dashboard-ready-transition">
+        <link rel="stylesheet" href="../system-scrollbar.css">
+        <script src="../system-scrollbar.js" defer></script>
     </head>
 
     <body>
@@ -42,30 +43,28 @@
             </header>
 
             <nav class="navigation" aria-label="Main navigation">
-                <a class="nav-link" href="../overview/overview.html">
+                <a class="nav-link" href="../overview/overview.html" title="Overview">
                     Overview
                 </a>
-                <a class="nav-link" href="../record/record.html">
+                <a class="nav-link" href="../record/record.html" title="Records">
                     Records
                 </a>
-                <a class="nav-link active" href="document.html" aria-current="page">
+                <a class="nav-link active" href="document.html" title="Documents" aria-current="page">
                     Documents
                     <span class="active-dot" aria-hidden="true">
                     </span>
                 </a>
-                <a class="nav-link" href="../walk-ins/walk-in.html">
+                <a class="nav-link" href="../walk-ins/walk-in.html" title="Walk-ins">
                     Walk-ins
                 </a>
-                <a class="nav-link" href="../analytics/analytics.html">
+                <a class="nav-link" href="../analytics/analytics.html" title="Analytics">
                     Analytics
                 </a>
             </nav>
 
             <footer class="sidebar-footer">
                 <div class="officer">
-                    <div class="avatar" aria-hidden="true">
-                        --
-                    </div>
+                    <div class="avatar" aria-hidden="true"></div>
                     <div>
                         <p class="officer-name">
                             Signed-in official
@@ -77,6 +76,7 @@
                 </div>
             </footer>
 
+            <script src="../sidebar-identity.js"></script>
         </aside>
 
         <main class="records-page documents-page" id="document-list">
@@ -91,25 +91,15 @@
                 </div>
             </header>
 
-            <nav class="tabs" aria-label="Document views">
-                <button class="tab active" type="button" data-view="all" aria-pressed="true">
-                    Active documents
-                    <span id="all-count">0</span>
-                </button>
-                <button class="tab" type="button" data-view="archived" aria-pressed="false">
-                    Archived
-                    <span id="archived-count">0</span>
-                </button>
-                <button class="tab" type="button" data-view="duplicates" aria-pressed="false">
-                    Duplicates
-                </button>
-            </nav>
-
-            <section class="filters" aria-label="Search and filter documents">
+            <section class="filters" data-panel-entrance="1" aria-label="Search and filter documents">
                 <label class="search">
                     <span class="sr-only">
                         Search documents or case ID
                     </span>
+                    <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <circle cx="10.8" cy="10.8" r="6.3"></circle>
+                        <path d="m15.5 15.5 4.2 4.2"></path>
+                    </svg>
                     <input autocomplete="off" id="search" type="search" placeholder="Search documents or case ID">
                 </label>
                 <label>
@@ -120,30 +110,36 @@
                         <option value="">
                             All categories
                         </option>
-                        <option>
-                            Court order
-                        </option>
-                        <option>
-                            Employment
-                        </option>
-                        <option>
-                            Assessment
-                        </option>
-                        <option>
-                            Supervision
-                        </option>
-                        <option>
-                            Compliance
-                        </option>
-                        <option>Case note</option>
                     </select>
                 </label>
             </section>
 
-            <p class="table-hint">
-                Select a file to view its details. Upload files from the individual case record.
-            </p>
-            <div class="table-container">
+            <nav class="tabs" aria-label="Document views">
+                <button class="tab active" type="button" data-view="all" aria-pressed="true">
+                    <svg class="document-tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M6 3h8l4 4v14H6z"></path>
+                        <path d="M14 3v5h5M9 13h6M9 17h6"></path>
+                    </svg>
+                    <span class="tab-label">All documents</span>
+                    <span class="tab-count" id="all-count">0</span>
+                </button>
+                <button class="tab" type="button" data-view="archived" aria-pressed="false">
+                    <svg class="document-tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M4 4h16v5H4zM6 9v11h12V9M10 13h4"></path>
+                    </svg>
+                    <span class="tab-label">Archived</span>
+                    <span class="tab-count" id="archived-count">0</span>
+                </button>
+                <button class="tab" type="button" data-view="duplicates" aria-pressed="false">
+                    <svg class="document-tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M8 3h11v15H8zM5 7H4v14h11v-3"></path>
+                    </svg>
+                    <span class="tab-label">Duplicates</span>
+                    <span class="tab-count" id="duplicates-count">0</span>
+                </button>
+            </nav>
+
+            <div class="table-container" data-panel-entrance="2">
                 <table>
                     <thead>
                         <tr>
@@ -165,7 +161,11 @@
                     </tbody>
                 </table>
                 <p class="empty-state" id="empty-state" hidden>
-                    No matching documents found.
+                    <svg class="empty-state-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M3.5 7.5h6l2 2H20a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-16a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 7.5Z"></path>
+                        <path d="M2.8 10.5h18.4"></path>
+                    </svg>
+                    <span id="empty-state-message">No matching documents found.</span>
                 </p>
             </div>
             <footer class="table-footer">
@@ -176,8 +176,7 @@
                     <button class="button secondary" id="previous" type="button">
                         Previous
                     </button>
-                    <div id="page-buttons">
-                    </div>
+                    <span class="page-indicator" id="current-page" aria-current="page" aria-live="polite">1</span>
                     <button class="button secondary" id="next" type="button">
                         Next
                     </button>
@@ -191,34 +190,26 @@
 
         <main class="records-page document-detail" id="document-detail" hidden>
             <header class="document-detail-header">
+                <a class="button primary" href="document.html">Documents</a>
                 <h1 id="preview-title"></h1>
-                <a class="button secondary" href="document.html">&larr; Documents</a>
             </header>
             <div class="document-detail-layout">
-                <section class="document-preview-panel" aria-labelledby="document-name">
-                    <article class="document-preview-sheet">
-                        <p class="document-preview-label">Document preview</p>
-                        <h2 id="document-name"></h2>
-                        <p id="preview-client"></p>
-                        <p class="document-meta" id="preview-case-id"></p>
-                        <h3>Document information</h3>
-                        <dl id="preview-details"></dl>
-                    </article>
+                <section class="document-preview-panel" data-panel-entrance="1" aria-label="Document preview">
+                    <div class="pdf-document" id="pdf-document" role="region" aria-label="PDF pages" hidden></div>
+                    <iframe class="document-file-preview" id="document-file-preview" title="Document contents" hidden></iframe>
+                    <p class="document-preview-message" id="document-preview-message" role="status" hidden>
+                        Loading document preview…
+                    </p>
                 </section>
                 <aside class="document-detail-sidebar">
-                    <section class="document-file-card">
+                    <section class="document-file-card" data-panel-entrance="2">
                         <h2>File details</h2>
                         <p class="document-meta" id="preview-meta"></p>
                         <p class="document-case-label">Linked case</p>
                         <a class="client-link" id="case-link"></a>
                         <p class="document-meta" id="linked-case-id"></p>
                         <button class="button secondary" id="download-document" type="button">Download file</button>
-                        <button class="button secondary" id="delete-document" type="button" hidden>Delete file</button>
                         <p id="preview-feedback" role="status"></p>
-                    </section>
-                    <section class="document-archive-card">
-                        <h2 id="document-status"></h2>
-                        <p>Documents appear in Archived when their linked case is marked Terminated or officially closed.</p>
                     </section>
                 </aside>
             </div>
@@ -237,14 +228,13 @@
             </form>
         </dialog>
 
-        <script src="../record/data.js"></script>
-        <script src="../record/document-files.js"></script>
-        <script src="script.js?v=archive-tabs">
-        </script>
+        <script src="../record/data.js?v=shared-cases-1"></script>
+        <script src="../record/document-files.js?v=document-categories-1"></script>
+        <script type="module" src="script.js?v=document-page-indicator"></script>
         <script src="../auth/vendor/supabase-2.49.8.js"></script>
         <script src="../auth/config.js"></script>
-        <script src="../auth/client.js"></script>
-        <script src="../auth/guard.js?v=office-presence-v1"></script>
+        <script src="../auth/client.js?v=profile-picture-storage"></script>
+        <script src="../auth/guard.js?v=account-office-presence-v1"></script>
     </body>
 
 </html>

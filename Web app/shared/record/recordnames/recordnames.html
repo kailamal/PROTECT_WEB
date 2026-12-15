@@ -4,24 +4,27 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>
-            Client case | P.R.O.T.E.C.T
+            Client case | PROTECT
         </title>
         <link rel="stylesheet" href="../style.css">
-        <link rel="stylesheet" href="style.css">
+        <link rel="stylesheet" href="style.css?v=document-categories-4">
+        <link rel="stylesheet" href="../../page-entrance.css">
+        <script src="../../page-entrance.js?v=sidebar-hover-handoff"></script>
+        <link rel="stylesheet" href="../../system-sidebar.css?v=sidebar-hover-handoff">
+        <link rel="stylesheet" href="../../system-select.css?v=shared-select-1">
+        <script src="../../system-header.js?v=3" defer></script>
+        <script src="../../system-select.js?v=shared-select-1" defer></script>
         <style>
             html.auth-pending body { background-color: #fff7f1; }
-            html.auth-pending :is(main, dialog, .sidebar-footer) { visibility: hidden; opacity: 0; }
+            html.auth-pending :is(main, dialog) { visibility: hidden; opacity: 0; }
         </style>
         <script>
             document.documentElement.classList.add('auth-pending');
-            window.addEventListener('pagereveal', ({ viewTransition }) => {
-                if (!viewTransition) return;
-                const timeout = setTimeout(() => viewTransition.skipTransition(), 2500);
-                const clear = () => clearTimeout(timeout);
-                viewTransition.finished.then(clear, clear);
-            });
         </script>
-        <link rel="stylesheet" href="../../system-sidebar.css?v=dashboard-ready-transition">
+        <link rel="stylesheet" href="../../system-scrollbar.css">
+        <script src="../../system-scrollbar.js" defer></script>
+        <link rel="stylesheet" href="../../system-calendar.css">
+        <script src="../../system-calendar.js" defer></script>
     </head>
 
     <body>
@@ -43,30 +46,28 @@
             </header>
 
             <nav class="navigation" aria-label="Main navigation">
-                <a class="nav-link" href="../../overview/overview.html">
+                <a class="nav-link" href="../../overview/overview.html" title="Overview">
                     Overview
                 </a>
-                <a class="nav-link active" href="../record.html" aria-current="page">
+                <a class="nav-link active" href="../record.html" title="Records" aria-current="page">
                     Records
                     <span class="active-dot" aria-hidden="true">
                     </span>
                 </a>
-                <a class="nav-link" href="../../document/document.html">
+                <a class="nav-link" href="../../document/document.html" title="Documents">
                     Documents
                 </a>
-                <a class="nav-link" href="../../walk-ins/walk-in.html">
+                <a class="nav-link" href="../../walk-ins/walk-in.html" title="Walk-ins">
                     Walk-ins
                 </a>
-                <a class="nav-link" href="../../analytics/analytics.html">
+                <a class="nav-link" href="../../analytics/analytics.html" title="Analytics">
                     Analytics
                 </a>
             </nav>
 
             <footer class="sidebar-footer">
                 <div class="officer">
-                    <div class="avatar" aria-hidden="true">
-                        --
-                    </div>
+                    <div class="avatar" aria-hidden="true"></div>
                     <div>
                         <p class="officer-name">
                             Signed-in official
@@ -78,13 +79,13 @@
                 </div>
             </footer>
 
+            <script src="../../sidebar-identity.js"></script>
         </aside>
 
         <main class="records-page client-page">
-            <div id="case-content">
-                <header class="client-header">
+                <header class="client-header" id="client-header">
                     <div class="client-identity">
-                        <div class="client-avatar" id="client-avatar" aria-hidden="true">--</div>
+                        <div class="client-avatar" id="client-avatar" aria-hidden="true"></div>
                         <div>
                             <h1 id="client-name">
                                 Client case
@@ -98,16 +99,13 @@
                         <button class="button secondary" id="edit-button" type="button">
                             Edit case overview
                         </button>
-                        <button class="button secondary" id="archive-button" type="button" hidden>
-                            Close case
-                        </button>
-                        <button class="button secondary" id="delete-button" type="button">
-                            Delete
+                        <button class="button secondary" id="archive-button" type="button" title="Move this case to Archived">
+                            Terminate
                         </button>
                     </div>
                 </header>
 
-                <nav class="tabs" aria-label="Client case sections">
+                <nav class="tabs" id="case-tabs" aria-label="Client case sections">
                     <button class="tab active" type="button" data-tab="overview" aria-pressed="true">
                         Overview
                     </button>
@@ -116,49 +114,14 @@
                     </button>
                 </nav>
 
+            <div id="case-content">
                 <section id="overview-panel">
-                    <div class="section-heading">
-                        <h2>
-                            Case overview
-                        </h2>
-                    </div>
-                    <div class="table-container case-table" role="region" aria-label="Case overview fields" tabindex="0">
-                        <table>
-                            <thead>
-                                <tr id="case-headings">
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr id="case-values">
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
+                    <div class="overview-grid" id="overview-cards"></div>
                     <div class="detail-grid">
-                        <section class="detail-card">
-                            <h2>
-                                Contact &amp; location
-                            </h2>
-                            <dl>
-                                <dt>
-                                    Contact number
-                                </dt>
-                                <dd id="contact-number">
-                                    Not provided
-                                </dd>
-                                <dt>
-                                    Residential area
-                                </dt>
-                                <dd id="residential-area">
-                                    Not provided
-                                </dd>
-                            </dl>
-                            <button class="text-button" id="reveal-button" type="button">
-                                Reveal contact &rarr;
-                            </button>
-                        </section>
-
-                        <section class="detail-card">
+                        <a class="button primary back-link" href="../record.html">
+                            Back to records
+                        </a>
+                        <section class="detail-card" data-panel-entrance="5">
                             <div class="card-heading">
                                 <h2>Recent report history</h2>
                             </div>
@@ -168,29 +131,9 @@
                         </section>
 
                     </div>
-                    <section class="detail-card" id="follow-ups" aria-labelledby="follow-ups-title">
-                        <h2 id="follow-ups-title">Follow-ups</h2>
-                        <p id="follow-up-review" hidden>More than one month without a successful follow-up. Review the attempts and use Edit overview to mark the case Absconding probationer if appropriate.</p>
-                        <form autocomplete="off" id="follow-up-form">
-                            <label>Attempt date <input autocomplete="off" name="attemptDate" type="date" required></label>
-                            <label>Outcome
-                                <select name="outcome" required>
-                                    <option value="">Select outcome</option>
-                                    <option>Successful</option>
-                                    <option>No response</option>
-                                    <option>Could not locate</option>
-                                    <option>Uncooperative</option>
-                                </select>
-                            </label>
-                            <button class="button primary" type="submit">Log follow-up</button>
-                        </form>
-                        <p id="follow-up-feedback" role="status"></p>
-                        <p id="follow-up-empty">No follow-up attempts recorded.</p>
-                        <ol class="history-list" id="follow-up-list"></ol>
-                    </section>
                 </section>
 
-                <section id="documents-panel" hidden>
+                <section id="documents-panel" data-panel-entrance="1" hidden>
                     <div class="section-heading">
                         <h2 id="case-documents-title" tabindex="-1">Case documents</h2>
                         <button class="button primary" id="open-upload" type="button">Upload document</button>
@@ -201,23 +144,23 @@
                 </section>
 
                 <p id="feedback" class="feedback" role="status"></p>
-                <a class="back-link" href="../record.html">
-                    &larr; Back to records
-                </a>
             </div>
 
             <section class="document-upload" id="upload-panel" aria-labelledby="upload-title" hidden>
-                <header class="page-header">
-                    <h1 id="upload-title" tabindex="-1">Upload document</h1>
-                    <button class="button secondary" type="button" id="back-to-documents">&larr; Case documents</button>
-                </header>
-
-                <div class="upload-card">
-                    <h2>Choose a document</h2>
+                <div class="upload-card" data-panel-entrance="1">
+                    <h1 id="upload-title" tabindex="-1">Choose a document</h1>
                     <div class="upload-picker">
-                        <span class="upload-file-icon" aria-hidden="true"></span>
+                        <svg class="upload-file-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M7.5 18.5h9a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6-.8 4.4 4.4 0 0 0 1.2 8.8Z" />
+                            <path d="M12 15V9m0 0-2.5 2.5M12 9l2.5 2.5" />
+                        </svg>
                         <p id="upload-formats">PDF, JPG or PNG</p>
-                        <button class="button primary" id="choose-document" type="button" aria-describedby="upload-formats">Choose file</button>
+                        <button class="button primary" id="choose-document" type="button" aria-describedby="upload-formats">
+                            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                <path d="M8 10V2m0 0L5 5m3-3 3 3M3 9v4h10V9" />
+                            </svg>
+                            Choose file
+                        </button>
                         <input type="file" id="document-file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" hidden>
                         <div class="upload-selected-file" id="selected-document" hidden>
                             <p class="upload-filename" id="selected-document-name"></p>
@@ -229,30 +172,57 @@
                     <dl class="upload-metadata">
                         <dt>Linked case</dt>
                         <dd id="upload-case"></dd>
-                        <dt>Category</dt>
-                        <dd>Case note</dd>
+                        <dt><label for="case-note-type">Case note type</label></dt>
+                        <dd><input id="case-note-type" type="text" placeholder="Enter the case note type" required></dd>
+                        <dt>Sender</dt>
+                        <dd id="document-sender"></dd>
                     </dl>
-                    <label class="upload-sender" for="document-sender">
-                        Sender
-                        <input id="document-sender" type="text" maxlength="150" autocomplete="off" required>
-                    </label>
                     <div class="upload-actions">
-                        <button class="button secondary" id="cancel-upload" type="button">Cancel</button>
                         <button class="button primary" id="attach-document" type="button" hidden>Upload</button>
                     </div>
                 </div>
+                <section class="case-document-card" data-panel-entrance="2" aria-labelledby="upload-case-documents-title">
+                    <h2 id="upload-case-documents-title">Documents for this case</h2>
+                    <p id="upload-case-documents-empty">No documents are linked to this case.</p>
+                    <ul class="case-document-list" id="upload-case-document-files" hidden></ul>
+                    <p id="upload-case-document-status" role="status"></p>
+                </section>
             </section>
-            <form class="case-edit" id="edit-form" autocomplete="off" aria-labelledby="edit-title" hidden>
+            <form autocomplete="off" class="case-edit" id="edit-form" aria-labelledby="edit-title" hidden>
                 <h1 id="edit-title" tabindex="-1">
                     Edit case overview
                 </h1>
-                <p class="case-edit-note">
-                    PI = Probation Investigation · PS = Probation Supervision · Criminal Case No. stays separate.
-                </p>
-                <div class="edit-fields" id="edit-fields">
-                </div>
-                <details class="case-edit-additional">
-                    <summary>Additional case details</summary>
+                <p class="case-edit-note">Update and manage the selected case information.</p>
+                <details class="case-edit-section" open>
+                    <summary>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h7l2 2h9v11H3z" /><path d="M3 10h18" /></svg>
+                        <span>Case information</span>
+                        <svg class="edit-section-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                    </summary>
+                    <div class="edit-fields" id="edit-case-fields"></div>
+                </details>
+                <details class="case-edit-section">
+                    <summary>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3" /><path d="M5 20c.7-4 3-6 7-6s6.3 2 7 6" /></svg>
+                        <span>Personal details</span>
+                        <svg class="edit-section-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                    </summary>
+                    <div class="edit-fields" id="edit-personal-fields"></div>
+                </details>
+                <details class="case-edit-section">
+                    <summary>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3l2 3-2 2c1 2 3 4 5 5l2-2 3 2v3c-7 1-14-6-13-13Z" /></svg>
+                        <span>Contact &amp; assignment</span>
+                        <svg class="edit-section-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                    </summary>
+                    <div class="edit-fields" id="edit-contact-fields"></div>
+                </details>
+                <details class="case-edit-section">
+                    <summary>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v5h5M9 13h6M9 17h6" /></svg>
+                        <span>Additional case details</span>
+                        <svg class="edit-section-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                    </summary>
                     <div class="edit-fields" id="edit-additional-fields"></div>
                 </details>
                 <p id="edit-error" role="alert" class="missing-note">
@@ -268,32 +238,15 @@
             </form>
         </main>
 
-        <dialog id="confirm-dialog" aria-labelledby="confirm-title">
-            <h2 id="confirm-title">
-                Delete case?
-            </h2>
-            <p>
-                This permanently deletes the case and its linked documents from Supabase.
-            </p>
-            <div class="dialog-actions">
-                <button class="button secondary" id="cancel-delete" type="button">
-                    Cancel
-                </button>
-                <button class="button primary" id="confirm-delete" type="button">
-                    Delete case
-                </button>
-            </div>
-        </dialog>
-
-        <script src="../data.js?v=records-added">
+        <script src="../data.js?v=shared-case-actions">
         </script>
-        <script src="../document-files.js"></script>
-        <script src="script.js?v=follow-ups">
+        <script src="../document-files.js?v=document-categories-1"></script>
+        <script src="script.js?v=case-upload-reference-7">
         </script>
         <script src="../../auth/vendor/supabase-2.49.8.js"></script>
         <script src="../../auth/config.js"></script>
-        <script src="../../auth/client.js"></script>
-        <script src="../../auth/guard.js?v=office-presence-v1"></script>
+        <script src="../../auth/client.js?v=profile-picture-storage"></script>
+        <script src="../../auth/guard.js?v=account-office-presence-v1"></script>
     </body>
 
 </html>

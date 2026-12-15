@@ -6,23 +6,24 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="theme-color" content="#a7192b">
         <title>
-            Overview | P.R.O.T.E.C.T
+            Overview | PROTECT
         </title>
-        <link rel="stylesheet" href="style.css?v=empty-overview-2">
+        <link rel="stylesheet" href="style.css?v=overview-pinned-header">
+        <link rel="stylesheet" href="../page-entrance.css">
+        <script src="../page-entrance.js?v=sidebar-hover-handoff"></script>
+        <link rel="stylesheet" href="../system-sidebar.css?v=sidebar-hover-handoff">
+        <script src="../system-header.js?v=4" defer></script>
         <style>
             html.auth-pending body { background-color: #fff7f1; }
-            html.auth-pending :is(main, dialog, .sidebar-footer) { visibility: hidden; opacity: 0; }
+            html.auth-pending main { visibility: hidden; opacity: 0; }
         </style>
         <script>
             document.documentElement.classList.add('auth-pending');
-            window.addEventListener('pagereveal', ({ viewTransition }) => {
-                if (!viewTransition) return;
-                const timeout = setTimeout(() => viewTransition.skipTransition(), 2500);
-                const clear = () => clearTimeout(timeout);
-                viewTransition.finished.then(clear, clear);
-            });
         </script>
-        <link rel="stylesheet" href="../system-sidebar.css?v=dashboard-ready-transition">
+        <link rel="stylesheet" href="../system-scrollbar.css">
+        <script src="../system-scrollbar.js" defer></script>
+        <link rel="stylesheet" href="../system-calendar.css">
+        <script src="../system-calendar.js" defer></script>
     </head>
 
     <body>
@@ -44,30 +45,28 @@
             </header>
 
             <nav class="navigation" aria-label="Main navigation">
-                <a class="nav-link active" href="overview.html" aria-current="page">
+                <a class="nav-link active" href="overview.html" title="Overview" aria-current="page">
                     Overview
                     <span class="active-dot" aria-hidden="true">
                     </span>
                 </a>
-                <a class="nav-link" href="../record/record.html">
+                <a class="nav-link" href="../record/record.html" title="Records">
                     Records
                 </a>
-                <a class="nav-link" href="../document/document.html">
+                <a class="nav-link" href="../document/document.html" title="Documents">
                     Documents
                 </a>
-                <a class="nav-link" href="../walk-ins/walk-in.html">
+                <a class="nav-link" href="../walk-ins/walk-in.html" title="Walk-ins">
                     Walk-ins
                 </a>
-                <a class="nav-link" href="../analytics/analytics.html">
+                <a class="nav-link" href="../analytics/analytics.html" title="Analytics">
                     Analytics
                 </a>
             </nav>
 
             <footer class="sidebar-footer">
                 <div class="officer">
-                    <div class="avatar" aria-hidden="true">
-                        --
-                    </div>
+                    <div class="avatar" aria-hidden="true"></div>
                     <div>
                         <p class="officer-name">
                             Signed-in official
@@ -79,95 +78,138 @@
                 </div>
             </footer>
 
+            <script src="../sidebar-identity.js"></script>
         </aside>
 
         <main class="dashboard">
-            <header class="page-header">
-                <div class="heading">
-                    <h1>
-                        Overview
-                    </h1>
-                    <p>
-                        Review today's records, documents, and cases that need attention.
-                    </p>
-                </div>
-            </header>
+            <div class="pinned-page-header">
+                <header class="page-header" data-hide-notification>
+                    <div class="heading">
+                        <h1>
+                            Overview
+                        </h1>
+                        <p>
+                            Track records added and documents received, and review priority tasks.
+                        </p>
+                    </div>
+                    <label class="date-picker">
+                        <span class="sr-only">
+                            Activity date
+                        </span>
+                        <input autocomplete="off" type="date" id="dashboard-date" >
+                    </label>
+                </header>
+            </div>
 
-            <section class="stats-grid" aria-label="Daily summary">
-                <article class="card stat-card">
-                    <h2>
-                        Records added today
-                    </h2>
-                    <p class="stat-number blue" id="records-added-count">
-                        &mdash;
-                    </p>
-                    <p class="stat-description">
-                    </p>
+            <section class="stats-grid" id="activity-summary" aria-label="Activity summary">
+                <article class="card activity-card" data-panel-entrance="1" aria-labelledby="records-added-heading">
+                    <div class="stat-card-heading">
+                        <span class="stat-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" focusable="false">
+                                <rect x="4" y="5" width="16" height="16" rx="2"></rect>
+                                <path d="M8 3v4m8-4v4M4 10h16"></path>
+                            </svg>
+                        </span>
+                        <h2 id="records-added-heading">Records added</h2>
+                    </div>
+                    <dl class="activity-totals">
+                        <div>
+                            <dt id="records-added-title">Today</dt>
+                            <dd id="records-added-count" aria-live="polite">&mdash;</dd>
+                        </div>
+                        <div>
+                            <dt id="monthly-records-added-title">This month</dt>
+                            <dd id="monthly-records-added-count" aria-live="polite">&mdash;</dd>
+                        </div>
+                        <div>
+                            <dt id="yearly-records-added-title">This year</dt>
+                            <dd id="yearly-records-added-count" aria-live="polite">&mdash;</dd>
+                        </div>
+                    </dl>
                 </article>
 
-                <article class="card stat-card">
-                    <h2>
-                        Documents received
-                    </h2>
-                    <p class="stat-number orange" id="document-count">
-                        &mdash;
-                    </p>
-                    <p class="stat-description">
-                        Filed today
-                    </p>
+                <article class="card activity-card" data-panel-entrance="2" aria-labelledby="documents-received-heading">
+                    <div class="stat-card-heading">
+                        <span class="stat-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" focusable="false">
+                                <path d="M3 6h7l2 2h9v11H3z"></path>
+                                <path d="M3 9h18"></path>
+                            </svg>
+                        </span>
+                        <h2 id="documents-received-heading">Documents received</h2>
+                    </div>
+                    <dl class="activity-totals">
+                        <div>
+                            <dt id="documents-received-title">Today</dt>
+                            <dd id="documents-received-count" aria-live="polite">&mdash;</dd>
+                        </div>
+                        <div>
+                            <dt id="monthly-documents-received-title">This month</dt>
+                            <dd id="monthly-documents-received-count" aria-live="polite">&mdash;</dd>
+                        </div>
+                        <div>
+                            <dt id="yearly-documents-received-title">This year</dt>
+                            <dd id="yearly-documents-received-count" aria-live="polite">&mdash;</dd>
+                        </div>
+                    </dl>
                 </article>
-
             </section>
 
             <div class="content-grid">
-                <section class="card attention" aria-labelledby="attention-title">
+                <section class="card attention" data-panel-entrance="3" aria-labelledby="attention-title">
                     <h2 id="attention-title">
-                        Needs attention
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="m12 3 10 18H2L12 3Z"></path>
+                            <path d="M12 9v5m0 3h.01"></path>
+                        </svg>
+                        Needs Attention
                     </h2>
-                    <div class="table-scroll">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th scope="col">
-                                        Case / Client
-                                    </th>
-                                    <th scope="col">
-                                        Reason
-                                    </th>
-                                </tr>
-
-                            </thead>
-                            <tbody id="attention-cases">
-                                <tr>
-                                    <td colspan="2">Loading cases…</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <ul id="attention-list" class="attention-list" aria-labelledby="attention-title" tabindex="0" hidden></ul>
+                    <div id="attention-empty" class="empty-state" role="status">
+                        <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                            <path d="M4 10h9l3 3h12v14H4z"></path>
+                            <path d="M4 13h24"></path>
+                            <path d="M21 19h4v4h-4z"></path>
+                        </svg>
+                        <p id="attention-empty-message">No case data loaded.</p>
                     </div>
+                </section>
+                <section class="official-metrics-grid" aria-label="Official availability">
+                    <article class="official-metric-card metric-active" data-panel-entrance="4" aria-labelledby="active-officials-title">
+                        <div class="official-metric-heading">
+                            <svg class="official-metric-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                                <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path>
+                            </svg>
+                            <h2 id="active-officials-title">Active officials</h2>
+                        </div>
+                        <p id="active-officials-count" aria-live="polite" title="Enabled official accounts with web app access in your selected office">—</p>
+                    </article>
+                    <article class="official-metric-card metric-offline" data-panel-entrance="5" aria-labelledby="officials-online-title">
+                        <div class="official-metric-heading">
+                            <svg class="official-metric-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M2 8.8a15 15 0 0 1 20 0"></path>
+                                <path d="M5 12.5a10 10 0 0 1 14 0"></path>
+                                <path d="M8.5 16a5 5 0 0 1 7 0"></path>
+                                <path d="M12 20h.01"></path>
+                            </svg>
+                            <h2 id="officials-online-title">Officials Online</h2>
+                        </div>
+                        <p id="officials-online-count" aria-live="polite" title="Officials online in your selected office">&mdash;</p>
+                    </article>
                 </section>
 
             </div>
-</main>
-
-        <dialog id="details-dialog" aria-labelledby="dialog-title">
-            <h2 id="dialog-title">
-            </h2>
-            <div id="dialog-content">
-            </div>
-            <form method="dialog">
-                <button class="close-button" type="submit">
-                    Close
-                </button>
-            </form>
-        </dialog>
-        <script src="../record/data.js?v=shared-document-count"></script>
-        <script src="../record/document-files.js"></script>
-        <script src="script.js?v=shared-document-count">
+        </main>
+        <script src="../record/data.js?v=shared-cases-1"></script>
+        <script src="../record/document-files.js?v=shared-cases-1"></script>
+        <script src="script.js?v=overview-pinned-header">
         </script>
         <script src="../auth/vendor/supabase-2.49.8.js"></script>
         <script src="../auth/config.js"></script>
-        <script src="../auth/client.js"></script>
-        <script src="../auth/guard.js?v=office-presence-v1"></script>
+        <script src="../auth/client.js?v=profile-picture-storage"></script>
+        <script src="../auth/guard.js?v=account-office-presence-v1"></script>
     </body>
 
 </html>

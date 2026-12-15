@@ -4,24 +4,27 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>
-            Records | P.R.O.T.E.C.T
+            Records | PROTECT
         </title>
         <link rel="stylesheet" href="vendor/intl-tel-input/build/css/intlTelInput.min.css">
-        <link rel="stylesheet" href="style.css">
+        <link rel="stylesheet" href="style.css?v=status-guide-gradient">
+        <link rel="stylesheet" href="../page-entrance.css">
+        <script src="../page-entrance.js?v=sidebar-hover-handoff"></script>
+        <link rel="stylesheet" href="../system-sidebar.css?v=sidebar-hover-handoff">
+        <link rel="stylesheet" href="../system-select.css?v=shared-select-1">
+        <script src="../system-header.js?v=3" defer></script>
+        <script src="../system-select.js?v=record-status-select-1" defer></script>
         <style>
             html.auth-pending body { background-color: #fff7f1; }
-            html.auth-pending :is(main, dialog, .sidebar-footer) { visibility: hidden; opacity: 0; }
+            html.auth-pending :is(main, dialog) { visibility: hidden; opacity: 0; }
         </style>
         <script>
             document.documentElement.classList.add('auth-pending');
-            window.addEventListener('pagereveal', ({ viewTransition }) => {
-                if (!viewTransition) return;
-                const timeout = setTimeout(() => viewTransition.skipTransition(), 2500);
-                const clear = () => clearTimeout(timeout);
-                viewTransition.finished.then(clear, clear);
-            });
         </script>
-        <link rel="stylesheet" href="../system-sidebar.css?v=dashboard-ready-transition">
+        <link rel="stylesheet" href="../system-scrollbar.css">
+        <script src="../system-scrollbar.js" defer></script>
+        <link rel="stylesheet" href="../system-calendar.css">
+        <script src="../system-calendar.js" defer></script>
     </head>
 
     <body>
@@ -43,30 +46,28 @@
             </header>
 
             <nav class="navigation" aria-label="Main navigation">
-                <a class="nav-link" href="../overview/overview.html">
+                <a class="nav-link" href="../overview/overview.html" title="Overview">
                     Overview
                 </a>
-                <a class="nav-link active" href="record.html" aria-current="page">
+                <a class="nav-link active" href="record.html" title="Records" aria-current="page">
                     Records
                     <span class="active-dot" aria-hidden="true">
                     </span>
                 </a>
-                <a class="nav-link" href="../document/document.html">
+                <a class="nav-link" href="../document/document.html" title="Documents">
                     Documents
                 </a>
-                <a class="nav-link" href="../walk-ins/walk-in.html">
+                <a class="nav-link" href="../walk-ins/walk-in.html" title="Walk-ins">
                     Walk-ins
                 </a>
-                <a class="nav-link" href="../analytics/analytics.html">
+                <a class="nav-link" href="../analytics/analytics.html" title="Analytics">
                     Analytics
                 </a>
             </nav>
 
             <footer class="sidebar-footer">
                 <div class="officer">
-                    <div class="avatar" aria-hidden="true">
-                        --
-                    </div>
+                    <div class="avatar" aria-hidden="true"></div>
                     <div>
                         <p class="officer-name">
                             Signed-in official
@@ -78,6 +79,7 @@
                 </div>
             </footer>
 
+            <script src="../sidebar-identity.js"></script>
         </aside>
 
         <main class="records-page">
@@ -87,120 +89,149 @@
                         <h1>
                             Records
                         </h1>
+                        <p>
+                            View, search, and manage probation records while monitoring client compliance and case status.
+                        </p>
                     </div>
                     <div class="header-actions">
-                        <button class="button secondary" id="export-button" type="button">
-                            &darr;&nbsp; Export list
+                        <button class="export-button" id="import-button" type="button" title="Import case records from Excel or CSV">
+                            <span class="export-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" focusable="false">
+                                    <path d="M12 15V3m0 0-5 5m5-5 5 5M5 21h14" />
+                                </svg>
+                            </span>
+                            <span class="export-label">Import list</span>
                         </button>
-                        <button class="button primary" id="new-button" type="button">
-                            + &nbsp;New record
+                        <input id="import-file" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+                        <button class="new-record-button" id="new-button" type="button">
+                            <span class="new-record-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" focusable="false">
+                                    <path d="M12 5v14M5 12h14" />
+                                </svg>
+                            </span>
+                            <span class="new-record-label">New record</span>
                         </button>
                     </div>
                 </header>
 
-                <nav class="tabs" aria-label="Record views">
-                    <button class="tab active" type="button" data-view="active" aria-pressed="true">
-                        Active cases
-                        <span id="active-count">
-                            0
-                        </span>
-                    </button>
-                    <button class="tab" type="button" data-view="archived" aria-pressed="false">
-                        Archived
-                        <span>
-                            0
-                        </span>
-                    </button>
-                    <select class="tab" id="category-filter" aria-label="Select Category">
-                        <option value="">Select Category</option>
-                        <option>Probation Supervision</option>
-                        <option>Probation Integration</option>
-                    </select>
-                </nav>
-
-                <section aria-label="Search and filter records" class="filters">
+                <div class="search-row record-search-row" role="search" aria-label="Search records">
                     <label class="search">
                         <span class="sr-only">
                             Search name or PPA docket no.
                         </span>
+                        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <circle cx="10.8" cy="10.8" r="6.3"></circle>
+                            <path d="m15.5 15.5 4.2 4.2"></path>
+                        </svg>
                         <input autocomplete="off" id="search" type="search" placeholder="Search name or PPA docket no.">
                     </label>
-                    <label>
-                        <span class="sr-only">
-                            Assigned officer
-                        </span>
-                        <select id="officer-filter">
-                            <option value="">
-                                All officers
-                            </option>
-                        
+                    <div class="filter-select category-filter-control" data-tooltip="Select Category">
+                        <label class="sr-only" for="category-filter">
+                            Select Category
+                        </label>
+                        <select id="category-filter" aria-label="Select Category" data-menu-width="260">
+                            <option value="">Select Category</option>
+                            <option>Probation Supervision</option>
+                            <option>Probation Integration</option>
                         </select>
-                    </label>
-                    <label>
-                        <span class="sr-only">
-                            Case status
-                        </span>
-                        <select id="status-filter">
-                            <option value="">
-                                All statuses
-                            </option>
-                            <option>Absconding probationer</option>
-                            <option>Active Supervision</option>
-                            <option>Under Investigation</option>
-                            <option>Terminated</option>
-                        </select>
-                    </label>
-                    <button type="button" class="button secondary" id="status-guide">Status guide</button>
+                    </div>
+                </div>
+
+                <section aria-label="Record filters" class="filters" data-panel-entrance="1">
+                    <div class="filter-options">
+                        <div class="filter-select">
+                            <label class="sr-only" for="officer-filter">
+                                Assigned officer
+                            </label>
+                            <select id="officer-filter">
+                                <option value="">
+                                    All officers
+                                </option>
+                            </select>
+                        </div>
+                        <div class="filter-select">
+                            <label class="sr-only" for="status-filter">
+                                Case status
+                            </label>
+                            <select id="status-filter">
+                                <option value="">
+                                    All statuses
+                                </option>
+                                <option value="empty">Empty</option>
+                                <option>Absconding probationer</option>
+                                <option>Active Supervision</option>
+                                <option>Under Investigation</option>
+                                <option>Terminated</option>
+                            </select>
+                        </div>
+                        <div class="category-controls">
+                            <button type="button" class="button secondary status-guide" id="status-guide">Status guide</button>
+                        </div>
+                    </div>
                 </section>
 
-                <div class="record-results">
+                <nav class="tabs" aria-label="Record views">
+                    <button class="tab active" type="button" data-view="active" aria-pressed="true">
+                        <svg class="record-tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M3 7h7l2 2h9v10H3z"></path>
+                            <path d="m8 14 2 2 5-5"></path>
+                        </svg>
+                        <span class="tab-label">Active cases</span>
+                        <span class="tab-count" id="active-count">
+                            0
+                        </span>
+                    </button>
+                    <button class="tab" type="button" data-view="archived" aria-pressed="false">
+                        <svg class="record-tab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M4 4h16v5H4zM6 9v11h12V9M10 13h4"></path>
+                        </svg>
+                        <span class="tab-label">Archived</span>
+                        <span class="tab-count" id="archived-count">
+                            0
+                        </span>
+                    </button>
+                </nav>
+
+                <div class="record-results" data-panel-entrance="2">
                     <div class="table-container" role="region" aria-label="Case list" tabindex="0">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th scope="col">
+                        <table class="record-table" role="table" aria-label="Case records">
+                            <thead role="rowgroup">
+                                <tr role="row">
+                                    <th scope="col" role="columnheader">
                                         Case / Client
                                     </th>
-                                    <th scope="col">
+                                    <th scope="col" role="columnheader">
                                         Case type
                                     </th>
-                                    <th scope="col">
+                                    <th scope="col" role="columnheader">
                                         Assigned officer
                                     </th>
-                                    <th scope="col">
+                                    <th scope="col" role="columnheader">
                                         Case status
                                     </th>
                                 </tr>
                             </thead>
-                            <tbody id="records-body">
+                            <tbody id="records-body" role="rowgroup">
                             </tbody>
                         </table>
                         <p class="empty-state" id="empty-state" hidden>
-                            No matching records found.
+                            <svg class="empty-state-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M3.5 7.5h6l2 2H20a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-16a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 7.5Z"></path>
+                                <path d="M2.8 10.5h18.4"></path>
+                            </svg>
+                            <span id="empty-state-message">No matching records found.</span>
                         </p>
                     </div>
-                    <p class="archive-note" id="archive-note" hidden>
-                        Archived records retain the same case fields. Cases moved here can be restored from their overview.
-                    </p>
                 </div>
                 <footer class="table-footer">
                     <p id="record-count" role="status">
                         0 records
                     </p>
-                    <nav class="pagination" aria-label="Record pagination">
-                        <button class="button secondary" type="button" id="previous">
-                            &larr; Previous
-                        </button>
-                        <div id="page-buttons">
-                        </div>
-                        <button class="button secondary" type="button" id="next">
-                            Next &rarr;
-                        </button>
-                    </nav>
-
                 </footer>
 
-                <p class="archive-summary" id="archive-summary" hidden></p>
+                <div id="browser-records-action" hidden>
+                    <button class="button secondary" id="move-browser-records" type="button"></button>
+                </div>
                 <p class="feedback" id="feedback" role="status"></p>
             </div>
 
@@ -209,67 +240,70 @@
                 <p class="wizard-intro">Create an individual case record &middot; Required information is reviewed before saving.</p>
 
                 <ol class="wizard-steps" aria-label="Record creation steps">
-                    <li aria-current="step"><span class="step-number">1&nbsp; </span>Personal details</li>
-                    <li><span class="step-number">2&nbsp; </span>Case &amp; supervision</li>
-                    <li>3&nbsp; Review &amp; create</li>
+                    <li aria-current="step"><span class="step-number">1</span>Personal details</li>
+                    <li><span class="step-number">2</span>Case &amp; supervision</li>
+                    <li><span class="step-number">3</span>Review &amp; create</li>
                 </ol>
 
-                <form id="record-form" autocomplete="off" novalidate>
-                    <section class="wizard-panel" data-record-step aria-labelledby="personal-title">
+                <form autocomplete="off" id="record-form" novalidate>
+                    <section class="wizard-panel" data-panel-entrance="1" data-record-step aria-labelledby="personal-title">
                         <h2 id="personal-title" tabindex="-1">Personal details</h2>
-                        <div class="wizard-grid">
-                            <label>Name
-                                <input name="client" required maxlength="100" autocomplete="off"
-                                    pattern="\s*\p{Lu}.*" title="Start the name with an uppercase letter.">
-                            </label>
-                            <label>Age
-                                <input autocomplete="off" name="age" type="number" min="0" max="130">
-                            </label>
-                            <label>Sex
-                                <select name="sex">
-                                    <option value="">Select sex</option>
-                                    <option value="Female">Female</option>
-                                    <option value="Male">Male</option>
-                                </select>
-                            </label>
-                            <label>Address
-                                <input autocomplete="off" name="area" maxlength="160">
-                            </label>
-                            <label>Occupation
-                                <input autocomplete="off" name="occupation" maxlength="100">
-                            </label>
-                            <label>Educational Attainment
-                                <select name="education">
-                                    <option value="">Select educational attainment</option>
-                                    <option>No Formal Education</option>
-                                    <option>Elementary Level</option>
-                                    <option>Elementary Graduate</option>
-                                    <option>Junior High School Level</option>
-                                    <option>Junior High School Graduate</option>
-                                    <option>Senior High School Level</option>
-                                    <option>Senior High School Graduate</option>
-                                    <option>Vocational / Technical Course</option>
-                                    <option>College Level</option>
-                                    <option>College Graduate</option>
-                                    <option>Postgraduate Level</option>
-                                    <option>Master's Degree</option>
-                                    <option>Doctorate Degree</option>
-                                </select>
-                            </label>
-                            <div class="mobile-number">
-                                <label for="mobile-contact">Mobile No.</label>
-                                <input autocomplete="off" id="mobile-contact" name="contact" type="tel" maxlength="40"
-                                    placeholder="912 345 6789">
+                        <div class="wizard-grid personal-details-grid">
+                            <div class="personal-fields-grid">
+                                <label>Name
+                                    <input name="client" required maxlength="100" autocomplete="off"
+                                        pattern="\s*\p{Lu}.*" title="Start the name with an uppercase letter.">
+                                </label>
+                                <label>Age
+                                    <input autocomplete="off" name="age" type="number" min="0" max="130">
+                                </label>
+                                <label>Sex
+                                    <select name="sex">
+                                        <option value="">Select sex</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Lesbian">Lesbian</option>
+                                        <option value="Bisexual">Bisexual</option>
+                                        <option value="Gay">Gay</option>
+                                    </select>
+                                </label>
+                                <label>Address
+                                    <input autocomplete="off" name="area" maxlength="160">
+                                </label>
+                                <label>Occupation
+                                    <input autocomplete="off" name="occupation" maxlength="100">
+                                </label>
+                                <label>Educational attainment
+                                    <select name="education">
+                                        <option value="">Select educational attainment</option>
+                                        <option>No Formal Education</option>
+                                        <option>Elementary Level</option>
+                                        <option>Elementary Graduate</option>
+                                        <option>Junior High School Level</option>
+                                        <option>Junior High School Graduate</option>
+                                        <option>Senior High School Level</option>
+                                        <option>Senior High School Graduate</option>
+                                        <option>Vocational / Technical Course</option>
+                                        <option>College Level</option>
+                                        <option>College Graduate</option>
+                                        <option>Postgraduate Level</option>
+                                        <option>Master's Degree</option>
+                                        <option>Doctorate Degree</option>
+                                    </select>
+                                </label>
+                                <div class="mobile-number">
+                                    <label for="mobile-contact">Mobile No.</label>
+                                    <input id="mobile-contact" name="contact" type="tel" maxlength="40" autocomplete="off" placeholder="912 345 6789">
+                                </div>
                             </div>
                             <div class="photo-panel">
                                 <div class="photo-avatar" aria-hidden="true">
-                                    <span id="photo-initials">&mdash;</span>
                                     <img id="photo-preview" alt="" hidden>
                                 </div>
                                 <div class="photo-controls">
                                     <p>Profile photo (optional)</p>
                                     <button class="button secondary" type="button" id="upload-photo">Upload photo</button>
-                                    <button class="photo-remove" type="button" id="remove-photo" hidden>Remove</button>
+                                    <button class="button secondary photo-remove" type="button" id="remove-photo" hidden>Remove</button>
                                     <input id="profile-photo" type="file" accept="image/jpeg,image/png" aria-describedby="photo-hint" hidden>
                                     <small id="photo-hint">JPG or PNG &middot; Up to 5 MB</small>
                                 </div>
@@ -277,7 +311,7 @@
                         </div>
                     </section>
 
-                    <section class="wizard-panel" data-record-step aria-labelledby="case-title" hidden>
+                    <section class="wizard-panel" data-panel-entrance="1" data-record-step aria-labelledby="case-title" hidden>
                         <h2 id="case-title" tabindex="-1">Case &amp; supervision</h2>
                         <div class="wizard-grid">
                             <div>
@@ -288,7 +322,6 @@
                                         <option value="Probation Integration">PI</option>
                                         <option value="Probation Supervision">PS</option>
                                     </select>
-                                    <span class="docket-separator" aria-hidden="true">-</span>
                                     <input autocomplete="off" id="docket-number" name="docket" maxlength="40" placeholder="Docket number">
                                 </div>
                             </div>
@@ -298,11 +331,25 @@
                             <label>Criminal case no.
                                 <input autocomplete="off" name="criminalCase" maxlength="160">
                             </label>
-                            <label>Offense
-                                <input autocomplete="off" name="offense" list="offense-options" maxlength="160"
-                                    placeholder="Select or enter an offense">
-                            </label>
-                            <datalist id="offense-options">
+                            <div class="offense-field">
+                                <label for="offense">Offense</label>
+                                <div class="offense-control" id="offense-control">
+                                    <input id="offense" name="offense" maxlength="160"
+                                        placeholder="Select or enter an offense" autocomplete="off"
+                                        role="combobox" aria-autocomplete="list" aria-haspopup="listbox"
+                                        aria-expanded="false" aria-controls="offense-options">
+                                    <button class="offense-toggle" id="offense-toggle" type="button"
+                                        aria-label="Show offense options" aria-expanded="false"
+                                        aria-controls="offense-options">
+                                        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                            <path d="m3 6 5 5 5-5"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <div class="app-select-menu offense-menu" id="offense-options"
+                                    role="listbox" aria-label="Offense options" hidden></div>
+                            </div>
+                            <datalist id="offense-options-source">
                                 <option value="For court verification">
                                 <option value="Revised Penal Code (Act No. 3815)">
                                 <option value="Batas Pambansa Blg. 22 — Bouncing Checks Law">
@@ -387,11 +434,11 @@
                     <section class="wizard-panel" data-record-step aria-labelledby="review-title" hidden>
                         <h2 id="review-title" tabindex="-1">Review the new record</h2>
                         <div class="review-cards">
-                            <section class="review-card" aria-labelledby="review-personal-title">
+                            <section class="review-card" data-panel-entrance="1" aria-labelledby="review-personal-title">
                                 <h3 id="review-personal-title">Personal details</h3>
                                 <dl id="review-personal"></dl>
                             </section>
-                            <section class="review-card" aria-labelledby="review-case-title">
+                            <section class="review-card" data-panel-entrance="2" aria-labelledby="review-case-title">
                                 <h3 id="review-case-title">Case &amp; supervision</h3>
                                 <dl id="review-case"></dl>
                             </section>
@@ -406,7 +453,7 @@
                                 <button class="button secondary" type="button" id="cancel-button">Cancel</button>
                                 <button class="button secondary" type="button" id="back-button" hidden>Back</button>
                             </div>
-                            <button class="button primary" type="submit" id="wizard-submit">Continue &rarr;</button>
+                            <button class="button primary" type="submit" id="wizard-submit">Continue</button>
                         </div>
                     </footer>
                 </form>
@@ -425,14 +472,16 @@
             </form>
         </dialog>
 
-        <script src="data.js"></script>
+        <script src="data.js?v=office-partition-v1"></script>
+        <script src="document-files.js?v=shared-cases-1"></script>
         <script src="vendor/intl-tel-input/build/js/intlTelInputWithUtils.min.js"></script>
-        <script src="script.js?v=records-csv-template">
+        <script src="workbook.js"></script>
+        <script src="script.js?v=office-partition-v1">
         </script>
         <script src="../auth/vendor/supabase-2.49.8.js"></script>
         <script src="../auth/config.js"></script>
-        <script src="../auth/client.js"></script>
-        <script src="../auth/guard.js?v=office-presence-v1"></script>
+        <script src="../auth/client.js?v=profile-picture-storage"></script>
+        <script src="../auth/guard.js?v=account-office-presence-v1"></script>
     </body>
 
 </html>

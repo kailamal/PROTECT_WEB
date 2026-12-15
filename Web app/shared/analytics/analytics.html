@@ -4,26 +4,29 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>
-            Analytics | P.R.O.T.E.C.T
+            Analytics | PROTECT
         </title>
-        <link rel="stylesheet" href="style.css?v=analytics-daily-scale-50">
+        <link rel="stylesheet" href="style.css?v=empty-gender-ring">
+        <link rel="stylesheet" href="../page-entrance.css?v=analytics-panels">
+        <script src="../page-entrance.js?v=sidebar-hover-handoff"></script>
+        <link rel="stylesheet" href="../system-sidebar.css?v=sidebar-hover-handoff">
+        <link rel="stylesheet" href="../system-select.css?v=shared-select-1">
+        <script src="../system-header.js?v=3" defer></script>
+        <script src="../system-select.js?v=shared-select-1" defer></script>
         <style>
             html.auth-pending body { background-color: #fff7f1; }
-            html.auth-pending :is(main, dialog, .sidebar-footer) { visibility: hidden; opacity: 0; }
+            html.auth-pending :is(main, dialog) { visibility: hidden; opacity: 0; }
         </style>
         <script>
             document.documentElement.classList.add('auth-pending');
-            window.addEventListener('pagereveal', ({ viewTransition }) => {
-                if (!viewTransition) return;
-                const timeout = setTimeout(() => viewTransition.skipTransition(), 2500);
-                const clear = () => clearTimeout(timeout);
-                viewTransition.finished.then(clear, clear);
-            });
         </script>
-        <link rel="stylesheet" href="../system-sidebar.css?v=dashboard-ready-transition">
+        <link rel="stylesheet" href="../system-scrollbar.css">
+        <script src="../system-scrollbar.js" defer></script>
+        <link rel="stylesheet" href="../system-calendar.css">
+        <script src="../system-calendar.js" defer></script>
     </head>
 
-    <body>
+    <body class="analytics-shell">
         <aside class="sidebar">
             <header class="brand">
                 <a class="brand-link" href="../overview/overview.html" aria-label="PROTECT overview">
@@ -42,19 +45,19 @@
             </header>
 
             <nav class="navigation" aria-label="Main navigation">
-                <a class="nav-link" href="../overview/overview.html">
+                <a class="nav-link" href="../overview/overview.html" title="Overview">
                     Overview
                 </a>
-                <a class="nav-link" href="../record/record.html">
+                <a class="nav-link" href="../record/record.html" title="Records">
                     Records
                 </a>
-                <a class="nav-link" href="../document/document.html">
+                <a class="nav-link" href="../document/document.html" title="Documents">
                     Documents
                 </a>
-                <a class="nav-link" href="../walk-ins/walk-in.html">
+                <a class="nav-link" href="../walk-ins/walk-in.html" title="Walk-ins">
                     Walk-ins
                 </a>
-                <a class="nav-link active" href="analytics.html" aria-current="page">
+                <a class="nav-link active" href="analytics.html" title="Analytics" aria-current="page">
                     Analytics
                     <span class="active-dot" aria-hidden="true">
                     </span>
@@ -63,9 +66,7 @@
 
             <footer class="sidebar-footer">
                 <div class="officer">
-                    <div class="avatar" aria-hidden="true">
-                        --
-                    </div>
+                    <div class="avatar" aria-hidden="true"></div>
                     <div>
                         <p class="officer-name">
                             Signed-in official
@@ -77,91 +78,99 @@
                 </div>
             </footer>
 
+            <script src="../sidebar-identity.js"></script>
         </aside>
 
         <main class="records-page analytics-page">
-            <header class="page-header">
-                <div class="heading">
-                    <h1>
-                        Analytics
-                    </h1>
-                    <p>
-                        Review case status, supervision totals, and daily activity.
-                    </p>
-                </div>
-                <div class="header-actions">
-                    <label>
-                        <span class="sr-only">
-                            Daily activity date
-                        </span>
-                        <input autocomplete="off" id="daily-counts-date" type="date" required>
+            <div class="pinned-page-header">
+                <header class="page-header">
+                    <div class="heading">
+                        <h1>
+                            Analytics
+                        </h1>
+                        <p>
+                            Review case status, activity, offense categories, gender, and age for the selected period.
+                        </p>
+                    </div>
+                    <label class="date-picker">
+                        <span class="sr-only">Analytics date</span>
+                        <input autocomplete="off" type="date" id="analytics-date" required>
                     </label>
-                </div>
-            </header>
+                </header>
+            </div>
 
             <section class="stats-grid" aria-label="Case status summary">
-                <article class="metric-card">
-                    <h2>Active supervision</h2>
-                    <p class="metric-value blue" id="active-share">&mdash;</p>
+                <article class="metric-card metric-active" data-panel-entrance="1">
+                    <svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m7-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm8-3a4 4 0 0 1 0 7m5 6v-2a4 4 0 0 0-3-3.87" />
+                    </svg>
+                    <h2>Active Supervision</h2>
+                    <p class="metric-value" id="active-total">0</p>
                     <p class="metric-description" id="active-share-description">No cases recorded</p>
-                    <span class="metric-ring" id="active-share-ring" aria-hidden="true"></span>
                 </article>
-                <article class="metric-card">
+                <article class="metric-card metric-absconding" data-panel-entrance="2">
+                    <svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m10.3 3.9-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3.1l-8-14a2 2 0 0 0-3.4 0ZM12 9v4m0 4h.01" />
+                    </svg>
                     <h2>Absconding probationer</h2>
-                    <p class="metric-value red" id="absconding-total">0</p>
+                    <p class="metric-value" id="absconding-total">0</p>
                     <p class="metric-description">Requires officer action</p>
-                    <span class="metric-ring" aria-hidden="true"></span>
                 </article>
-                <article class="metric-card">
+                <article class="metric-card metric-investigation" data-panel-entrance="3">
+                    <svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="10.5" cy="10.5" r="6.5" />
+                        <path d="m15.1 15.1 5 5" />
+                    </svg>
+                    <h2>Under Investigation</h2>
+                    <p class="metric-value" id="investigation-total">0</p>
+                </article>
+                <article class="metric-card metric-terminated" data-panel-entrance="4">
+                    <svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M8 2v4m8-4v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Zm4 11 2 2 4-4" />
+                    </svg>
                     <h2>Terminated</h2>
-                    <p class="metric-value orange" id="terminated-total">0</p>
-                    <p class="metric-description">Final month</p>
-                    <span class="metric-ring" aria-hidden="true"></span>
-                </article>
-                <article class="metric-card">
-                    <h2>Close Case</h2>
-                    <p class="metric-value purple" id="closed-total">0</p>
-                    <p class="metric-description">Officially closed</p>
-                    <span class="metric-ring" aria-hidden="true"></span>
+                    <p class="metric-value" id="terminated-total">0</p>
+                    <p class="metric-description">Includes archived cases</p>
                 </article>
             </section>
 
-            <div class="chart-grid">
-                <section class="chart-card trend-card" aria-labelledby="trend-title">
+            <div class="chart-grid activity-and-case-grid">
+                <section class="chart-card trend-card" data-panel-entrance="5" aria-labelledby="activity-title">
                     <header class="chart-header">
-                        <h2 id="trend-title">Daily activity</h2>
+                        <h2 id="activity-title">Daily activity</h2>
                     </header>
-                    <p class="case-total" id="completed-appointments-total">Loading daily activity...</p>
-                    <ul class="activity-legend" aria-label="Chart legend">
-                        <li class="records">Records</li>
-                        <li class="documents">Documents</li>
-                        <li class="walk-ins">Walk-ins</li>
+                    <p class="case-total" id="daily-activity-total" role="status">No activity recorded for this date.</p>
+                    <ul class="activity-legend" aria-label="Daily activity categories">
+                        <li><span class="activity-swatch activity-records" aria-hidden="true"></span>Records</li>
+                        <li><span class="activity-swatch activity-documents" aria-hidden="true"></span>Documents</li>
+                        <li><span class="activity-swatch activity-walkins" aria-hidden="true"></span>Walk-ins</li>
                     </ul>
-                    <p id="walk-in-sync-status" role="status"></p>
-                    <svg class="trend-chart" id="appointment-chart" viewBox="0 0 600 200" role="img" aria-label="Daily Records, Documents, and Walk-ins on a count scale from 0 to 50. See Daily counts for exact values." hidden></svg>
-                    <details id="completed-appointments-breakdown">
-                        <summary>Daily counts</summary>
-                        <div class="table-container">
-                            <table aria-label="Activity for the selected date">
-                                <thead>
-                                    <tr>
-                                        <th scope="col">Date</th>
-                                        <th scope="col">Records</th>
-                                        <th scope="col">Documents</th>
-                                        <th scope="col">Walk-ins</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="completed-appointments-dates"></tbody>
-                            </table>
-                        </div>
-                    </details>
+                    <svg class="trend-chart activity-chart" id="activity-chart" viewBox="0 0 600 200" role="img" aria-label="Daily records, documents, and walk-ins"></svg>
+                    <p class="activity-sync-status" id="analytics-sync-status" role="status"></p>
                 </section>
-
+                <div class="activity-case-cards" id="activity-case-cards" hidden></div>
+                <section class="analytics-period-panel" data-panel-entrance="9" aria-labelledby="analytics-period-title">
+                    <h2 id="analytics-period-title">Analytics period</h2>
+                    <div class="analytics-period-cards">
+                        <button type="button" class="analytics-period-card analytics-period-day" data-panel-entrance="10" data-period="day" aria-pressed="true">
+                            <strong><span class="analytics-period-prompt">Click to show</span> Daily Analytics</strong>
+                            <span class="analytics-period-label"></span>
+                            <span class="analytics-period-count"></span>
+                        </button>
+                        <button type="button" class="analytics-period-card analytics-period-month" data-panel-entrance="11" data-period="month" aria-pressed="false">
+                            <strong><span class="analytics-period-prompt">Click to show</span> Monthly Analytics</strong>
+                            <span class="analytics-period-label"></span>
+                            <span class="analytics-period-count"></span>
+                        </button>
+                        <button type="button" class="analytics-period-card analytics-period-year" data-panel-entrance="12" data-period="year" aria-pressed="false">
+                            <strong><span class="analytics-period-prompt">Click to show</span> Yearly Analytics</strong>
+                            <span class="analytics-period-label"></span>
+                            <span class="analytics-period-count"></span>
+                        </button>
+                    </div>
+                </section>
             </div>
-
-            <p class="feedback" id="feedback" role="status">
-            </p>
-</main>
+        </main>
 
         <dialog id="details-dialog" aria-labelledby="details-title">
             <h2 id="details-title">
@@ -176,15 +185,16 @@
             </form>
         </dialog>
 
-        <script src="../record/document-files.js"></script>
-        <script src="../record/data.js?v=shared-document-count"></script>
+        <script src="../record/data.js?v=shared-cases-1"></script>
+        <script src="../record/document-files.js?v=shared-cases-1"></script>
         <script src="../walk-ins/visits.js?v=office-isolation-v1"></script>
-        <script src="script.js?v=shared-document-count">
+        <script src="script.js?v=case-status-count-motion">
         </script>
+        <script src="client-analytics.js?v=empty-gender-ring"></script>
         <script src="../auth/vendor/supabase-2.49.8.js"></script>
         <script src="../auth/config.js"></script>
-        <script src="../auth/client.js"></script>
-        <script src="../auth/guard.js?v=office-presence-v1"></script>
+        <script src="../auth/client.js?v=profile-picture-storage"></script>
+        <script src="../auth/guard.js?v=account-office-presence-v1"></script>
     </body>
 
 </html>

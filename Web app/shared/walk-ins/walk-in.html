@@ -4,23 +4,24 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>
-            Walk-ins | P.R.O.T.E.C.T
+            Walk-ins | PROTECT
         </title>
         <link rel="stylesheet" href="style.css?v=walk-in-assigned-staff-1">
+        <link rel="stylesheet" href="../page-entrance.css">
+        <script src="../page-entrance.js?v=sidebar-hover-handoff"></script>
+        <link rel="stylesheet" href="../system-sidebar.css?v=sidebar-hover-handoff">
+        <script src="../system-header.js?v=3" defer></script>
         <style>
             html.auth-pending body { background-color: #fff7f1; }
-            html.auth-pending :is(main, dialog, .sidebar-footer) { visibility: hidden; opacity: 0; }
+            html.auth-pending :is(main, dialog) { visibility: hidden; opacity: 0; }
         </style>
         <script>
             document.documentElement.classList.add('auth-pending');
-            window.addEventListener('pagereveal', ({ viewTransition }) => {
-                if (!viewTransition) return;
-                const timeout = setTimeout(() => viewTransition.skipTransition(), 2500);
-                const clear = () => clearTimeout(timeout);
-                viewTransition.finished.then(clear, clear);
-            });
         </script>
-        <link rel="stylesheet" href="../system-sidebar.css?v=dashboard-ready-transition">
+        <link rel="stylesheet" href="../system-scrollbar.css">
+        <script src="../system-scrollbar.js" defer></script>
+        <link rel="stylesheet" href="../system-calendar.css">
+        <script src="../system-calendar.js" defer></script>
     </head>
 
     <body>
@@ -42,30 +43,28 @@
             </header>
 
             <nav class="navigation" aria-label="Main navigation">
-                <a class="nav-link" href="../overview/overview.html">
+                <a class="nav-link" href="../overview/overview.html" title="Overview">
                     Overview
                 </a>
-                <a class="nav-link" href="../record/record.html">
+                <a class="nav-link" href="../record/record.html" title="Records">
                     Records
                 </a>
-                <a class="nav-link" href="../document/document.html">
+                <a class="nav-link" href="../document/document.html" title="Documents">
                     Documents
                 </a>
-                <a class="nav-link active" href="walk-in.html" aria-current="page">
+                <a class="nav-link active" href="walk-in.html" title="Walk-ins" aria-current="page">
                     Walk-ins
                     <span class="active-dot" aria-hidden="true">
                     </span>
                 </a>
-                <a class="nav-link" href="../analytics/analytics.html">
+                <a class="nav-link" href="../analytics/analytics.html" title="Analytics">
                     Analytics
                 </a>
             </nav>
 
             <footer class="sidebar-footer">
                 <div class="officer">
-                    <div class="avatar" aria-hidden="true">
-                        --
-                    </div>
+                    <div class="avatar" aria-hidden="true"></div>
                     <div>
                         <p class="officer-name">
                             Signed-in official
@@ -77,6 +76,7 @@
                 </div>
             </footer>
 
+            <script src="../sidebar-identity.js"></script>
         </aside>
 
         <main class="records-page walk-ins-page">
@@ -89,18 +89,25 @@
                         View recorded walk-in visits.
                     </p>
                 </div>
+                <label class="date-picker">
+                    <span class="sr-only">
+                        Walk-in date
+                    </span>
+                    <input autocomplete="off" type="date" id="walk-in-date" required>
+                </label>
             </header>
 
-            <section class="log-card" aria-labelledby="log-title">
+            <section class="log-card" data-panel-entrance="1" id="walk-in-log" aria-labelledby="log-title">
                 <header class="log-header">
                     <h2 id="log-title">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
                         Walk-in log
                     </h2>
-                    <div class="log-date-controls">
-                        <label for="walk-in-date">Visit date</label>
-                        <input id="walk-in-date" type="date" lang="en-US" autocomplete="off">
-                        <button class="button secondary" id="walk-in-today" type="button">Today</button>
-                    </div>
+                    <p id="walk-in-count" aria-live="polite"></p>
                 </header>
 
                 <div id="walk-in-sync" role="status"></div>
@@ -128,6 +135,14 @@
                         <tbody id="walk-in-body">
                         </tbody>
                     </table>
+                    <p class="walk-in-empty" id="walk-in-empty" hidden>
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                        <span>No walk-ins recorded.</span>
+                    </p>
                 </div>
             </section>
 
@@ -150,14 +165,15 @@
             </div>
         </dialog>
 
-        <script src="../record/data.js"></script>
+        <script src="../record/data.js?v=shared-cases-1"></script>
+        <script src="../record/document-files.js?v=shared-cases-1"></script>
         <script src="visits.js?v=office-isolation-v1"></script>
         <script src="script.js?v=walk-in-assigned-staff-1">
         </script>
         <script src="../auth/vendor/supabase-2.49.8.js"></script>
         <script src="../auth/config.js"></script>
-        <script src="../auth/client.js"></script>
-        <script src="../auth/guard.js?v=office-presence-v1"></script>
+        <script src="../auth/client.js?v=profile-picture-storage"></script>
+        <script src="../auth/guard.js?v=account-office-presence-v1"></script>
     </body>
 
 </html>

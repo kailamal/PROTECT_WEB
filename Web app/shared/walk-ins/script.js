@@ -1,9 +1,9 @@
 'use strict';
 
 const byId = id => document.getElementById(id);
-const dateInput = byId('walk-in-date');
-const todayButton = byId('walk-in-today');
-let selectedDate = '';
+const logCard = byId('walk-in-log');
+const walkInDate = byId('walk-in-date');
+walkInDate.value = ProtectVisits.today();
 
 function makeCell(text) {
     const td = document.createElement('td');
@@ -35,16 +35,14 @@ function showVisit(visit) {
 }
 
 function renderVisits() {
-    const date = selectedDate || ProtectVisits.today();
-    dateInput.value = date;
-    const visits = ProtectVisits.load().filter(visit => visit.date === date);
+    const selectedDate = walkInDate.value || ProtectVisits.today();
+    walkInDate.value = selectedDate;
+    window.ProtectCalendar?.refresh(walkInDate);
+    const visits = ProtectVisits.load().filter(visit => visit.date === selectedDate);
+    byId('walk-in-count').textContent = `${visits.length} ${visits.length === 1 ? 'visit' : 'visits'} recorded`;
     byId('walk-in-body').replaceChildren();
-    if (!visits.length) {
-        const row = byId('walk-in-body').insertRow();
-        const message = row.insertCell();
-        message.colSpan = 5;
-        message.textContent = `No walk-ins recorded for ${ProtectVisits.formatDate(date)}.`;
-    }
+    byId('walk-in-empty').hidden = visits.length > 0;
+    byId('walk-in-empty').querySelector('span').textContent = 'No walk-ins recorded for this date.';
     visits.forEach(visit => {
         const tr = document.createElement('tr');
         const td = document.createElement('td');
@@ -61,16 +59,33 @@ function renderVisits() {
             makeCell(ProtectVisits.formatDate(visit.date)), makeCell(visit.purpose), staff);
         byId('walk-in-body').append(tr);
     });
+    fitLogCardAboveProfile();
+}
+
+function fitLogCardAboveProfile() {
+    const sidebarFooter = document.querySelector('.sidebar-footer');
+    if (!sidebarFooter || window.matchMedia('(max-width: 650px)').matches) {
+        logCard.style.height = '';
+        logCard.style.maxHeight = '';
+        return;
+    }
+
+    const availableHeight = sidebarFooter.getBoundingClientRect().top -
+        logCard.getBoundingClientRect().top - 12;
+    if (availableHeight > 0) {
+        logCard.style.height = `${Math.floor(availableHeight)}px`;
+        logCard.style.maxHeight = `${Math.floor(availableHeight)}px`;
+    } else {
+        logCard.style.height = '';
+        logCard.style.maxHeight = '';
+    }
 }
 
 byId('close-visit').addEventListener('click', () => byId('visit-dialog').close());
-dateInput.value = ProtectVisits.today();
-dateInput.addEventListener('change', () => {
-    selectedDate = dateInput.value === ProtectVisits.today() ? '' : dateInput.value;
+walkInDate.addEventListener('change', () => {
+    if (!walkInDate.value) walkInDate.value = ProtectVisits.today();
     renderVisits();
 });
-todayButton.addEventListener('click', () => {
-    selectedDate = '';
-    renderVisits();
-});
+window.addEventListener('resize', fitLogCardAboveProfile);
+window.addEventListener('load', fitLogCardAboveProfile);
 ProtectVisits.watch(renderVisits, byId('walk-in-sync'));
