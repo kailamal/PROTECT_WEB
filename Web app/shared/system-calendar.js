@@ -348,6 +348,7 @@
 
         calendars.set(input, updateTrigger);
         updateTrigger();
+        input.dispatchEvent(new Event('protect-calendar-ready'));
     }
 
     function refresh(input) {
