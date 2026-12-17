@@ -10,11 +10,11 @@ const overviewFields = [
     ['Court', 'court'], ['Criminal Case No.', 'criminalCase'], ['Offense', 'offense'],
     ['Rehab Type (OUT/IN)', 'rehab'], ['Complied', 'complied'], ['Address', 'area'],
     ['Occupation', 'occupation'], ['Educational Attainment', 'education'],
-    ['Age', 'age'], ['Sex', 'sex'], ['Mobile Number', 'contact'], ['Remarks', 'remarks'],
+    ['Age', 'age'], ['Gender', 'sex'], ['Sexuality', 'sexuality'], ['Mobile Number', 'contact'], ['Remarks', 'remarks'],
     ['Supervising-in-Charge', 'officer']
 ];
 const overviewGroups = [
-    ['Personal Details', ['number', 'client', 'sex', 'age']],
+    ['Personal Details', ['number', 'client', 'sex', 'sexuality', 'age']],
     ['Court and Case Details', ['docket', 'court', 'criminalCase', 'offense']],
     ['Rehabilitation and Compliance', ['rehab', 'complied']],
     ['Other Information', ['area', 'occupation', 'education', 'contact', 'remarks', 'officer']]
@@ -129,7 +129,7 @@ if (!client) {
             ['Rehab Type (OUT/IN)', 'rehab'], ['Completed', 'complied']
         ]],
         ['edit-personal-fields', [
-            ['Age', 'age'], ['Sex', 'sex'], ['Address', 'area'],
+            ['Age', 'age'], ['Gender', 'sex'], ['Sexuality', 'sexuality'], ['Address', 'area'],
             ['Occupation', 'occupation'], ['Educational Attainment', 'education'], ['Remarks', 'remarks']
         ]],
         ['edit-contact-fields', [
