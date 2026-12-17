@@ -554,6 +554,23 @@ byId('status-guide').addEventListener('click', showStatusGuide);
 window.addEventListener('resize', fitRecordListToViewport);
 window.addEventListener('load', fitRecordListToViewport);
 const recordForm = byId('record-form');
+let additionalCases = [];
+const birthdayInput = recordForm.querySelector('[name="dateOfBirth"]');
+const ageInput = recordForm.querySelector('[name="age"]');
+function updateAgeFromBirthday() {
+    const birthday = birthdayInput.value;
+    const today = new Date();
+    const todayValue = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    birthdayInput.max = todayValue;
+    if (!birthday || birthday > todayValue) { ageInput.value = ''; return; }
+    const [year, month, day] = birthday.split('-').map(Number);
+    let age = today.getFullYear() - year;
+    if (today.getMonth() + 1 < month || (today.getMonth() + 1 === month && today.getDate() < day)) age--;
+    ageInput.value = String(age);
+}
+birthdayInput.addEventListener('input', updateAgeFromBirthday);
+birthdayInput.addEventListener('change', updateAgeFromBirthday);
+updateAgeFromBirthday();
 const mobileInput = byId('mobile-contact');
 const mobilePicker = window.intlTelInput(mobileInput, {
     initialCountry: 'ph',
@@ -715,6 +732,7 @@ function closeRecordWizard() {
     wizard.hidden = true;
     byId('records-page').hidden = false;
     recordForm.reset();
+    additionalCases = [];
     mobilePicker.setNumber('');
     mobilePicker.setCountry('ph');
     byId('review-personal').replaceChildren();
@@ -726,6 +744,8 @@ function closeRecordWizard() {
 }
 
 byId('new-button').addEventListener('click', () => {
+    additionalCases = [];
+    formError.textContent = '';
     byId('records-page').hidden = true;
     wizard.hidden = false;
     showRecordStep(0);
@@ -878,7 +898,35 @@ function reviewRecord(record) {
     caseDetails.push(['Supervising-in-Charge', currentOfficerLabel() || record.officer]);
     renderReviewEntries(byId('review-personal'), personal);
     renderReviewEntries(byId('review-case'), caseDetails);
+    additionalCases.forEach((entry, index) => {
+        const heading = document.createElement('h3');
+        heading.textContent = `Additional case ${index + 1}`;
+        byId('review-case').append(heading);
+        renderReviewEntries(byId('review-case'), [
+            ['Category', entry.category], ['Docket No.', entry.docket], ['Court', entry.court],
+            ['Criminal case no.', entry.criminalCase], ['Offense', entry.offense],
+            ['Rehab Type (OUT/IN)', entry.rehab], ['Complied', entry.complied]
+        ]);
+    });
 }
+
+byId('add-case-entry').addEventListener('click', () => {
+    const value = name => recordForm.querySelector(`[name="${name}"]`)?.value.trim() || '';
+    const entry = { category: value('category'), docket: value('docket'), court: value('court'),
+        criminalCase: value('criminalCase'), offense: value('offense'), rehab: value('rehab'), complied: value('complied') };
+    if (!entry.offense && !entry.docket && !entry.criminalCase) {
+        formError.textContent = 'Enter an offense or case number before adding another case.';
+        offenseInput.focus();
+        return;
+    }
+    additionalCases.push(entry);
+    for (const key of ['docket', 'court', 'criminalCase', 'offense', 'rehab', 'complied']) {
+        const field = recordForm.querySelector(`[name="${key}"]`);
+        if (field) field.value = '';
+    }
+    formError.textContent = `Case ${additionalCases.length} added. Enter the next case details.`;
+    offenseInput.focus();
+});
 
 recordForm.addEventListener('submit', async event => {
     event.preventDefault();
@@ -911,17 +959,24 @@ recordForm.addEventListener('submit', async event => {
     record.status = '';
     record.officer = window.ProtectCurrentUser?.email || 'Unassigned';
     if (profilePhoto) record.profilePhoto = profilePhoto;
+    const casesToSave = [record, ...additionalCases.map(entry => ({ ...record, ...entry }))];
+    casesToSave.forEach(caseRecord => {
+        if (caseRecord.docket) {
+            const prefix = caseRecord.category === 'Probation Supervision' ? 'PS' : 'PI';
+            caseRecord.docket = `${prefix}-${caseRecord.docket.replace(/^(?:PI|PS)\s*-\s*/i, '')}`;
+        }
+    });
 
     if (recordStep < 2) {
         if (recordStep === 1) reviewRecord(record);
         showRecordStep(recordStep + 1);
         return;
     }
-    record.caseId = crypto.randomUUID();
-    record.createdAt = new Date().toISOString();
+    const createdAt = new Date().toISOString();
+    casesToSave.forEach(caseRecord => { caseRecord.caseId = crypto.randomUUID(); caseRecord.createdAt = createdAt; });
     submitRecord.disabled = true;
     try {
-        await ProtectStore.createMany([record]);
+        await ProtectStore.createMany(casesToSave);
     } catch {
         formError.textContent = 'Could not save this record to Supabase. Check your connection and account access.';
         return;

@@ -254,8 +254,11 @@
                                     <input name="client" required maxlength="100" autocomplete="off"
                                         pattern="\s*\p{Lu}.*" title="Start the name with an uppercase letter.">
                                 </label>
-                                <label>Age
-                                    <input autocomplete="off" name="age" type="number" min="0" max="130">
+                                <label class="birthday-field">Birthday
+                                    <input autocomplete="off" name="dateOfBirth" type="date" max="">
+                                </label>
+                                <label class="age-field">Age
+                                    <input autocomplete="off" name="age" type="number" min="0" max="130" readonly>
                                 </label>
                                 <label>Gender
                                     <select name="sex">
@@ -338,7 +341,9 @@
                                 <input autocomplete="off" name="criminalCase" maxlength="160">
                             </label>
                             <div class="offense-field">
-                                <label for="offense">Offense</label>
+                                <div class="offense-heading"><label for="offense">Offense</label>
+                                    <button class="add-case-button" id="add-case-entry" type="button" aria-label="Add another case" title="Add another case">+</button>
+                                </div>
                                 <div class="offense-control" id="offense-control">
                                     <input id="offense" name="offense" maxlength="160"
                                         placeholder="Select or enter an offense" autocomplete="off"

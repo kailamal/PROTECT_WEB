@@ -1118,6 +1118,9 @@ dialog p {
     gap: 12px 16px;
 }
 
+.personal-fields-grid .birthday-field input { border-color: #30a64a; }
+.personal-fields-grid .age-field input { border-color: #e84a9b; }
+
 .wizard-grid label {
     display: grid;
     align-content: start;
@@ -1137,6 +1140,15 @@ dialog p {
     font-size: 13px;
     font-weight: 600;
 }
+
+.offense-heading { display: flex; align-items: center; justify-content: space-between; min-height: 20px; }
+.add-case-button {
+    display: inline-grid; width: 24px; height: 24px; place-items: center;
+    border: 1px solid #d9485f; border-radius: 50%; background: #fff;
+    color: #c52e4a; font: 600 20px/1 inherit; cursor: pointer;
+}
+.add-case-button:hover { background: #fff1f2; }
+.add-case-button:focus-visible { outline: 2px solid #c52e4a; outline-offset: 2px; }
 
 .offense-control {
     position: relative;
