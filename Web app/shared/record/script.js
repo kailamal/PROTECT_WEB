@@ -556,7 +556,7 @@ window.addEventListener('load', fitRecordListToViewport);
 const recordForm = byId('record-form');
 let additionalCases = [];
 const birthdayInput = recordForm.querySelector('[name="dateOfBirth"]');
-const birthdayAgeSummary = byId('birthday-age-summary');
+const birthdayAgeSummary = document.getElementById('birthday-age-summary');
 function updateAgeFromBirthday() {
     const birthday = birthdayInput.value;
     const today = new Date();

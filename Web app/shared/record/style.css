@@ -1119,17 +1119,6 @@ dialog p {
 }
 
 .personal-fields-grid .birthday-field input { border-color: #30a64a; }
-.personal-fields-grid .age-field input { border-color: #e84a9b; }
-.birthday-age-summary {
-    position: absolute;
-    right: 42px;
-    margin-top: 34px;
-    color: #c52e83;
-    font-size: 12px;
-    font-weight: 700;
-    pointer-events: none;
-}
-.personal-fields-grid .birthday-field { position: relative; }
 
 .wizard-grid label {
     display: grid;

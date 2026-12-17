@@ -37,6 +37,15 @@
     white-space: nowrap;
 }
 
+.system-calendar-age {
+    flex: 0 0 auto;
+    margin-left: auto;
+    color: #c52e83;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
 .system-calendar-trigger svg {
     width: 14px;
     height: 14px;

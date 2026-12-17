@@ -72,6 +72,7 @@
         const picker = makeElement('span', 'system-date-picker');
         const trigger = makeElement('button', 'system-calendar-trigger');
         const valueLabel = makeElement('span', 'system-calendar-trigger-value');
+        const ageLabel = input.name === 'dateOfBirth' ? makeElement('span', 'system-calendar-age') : null;
         const calendarIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         const calendar = makeElement('div', 'system-calendar-popover');
         const pickerId = ++pickerCount;
@@ -108,6 +109,11 @@
         calendarIcon.setAttribute('aria-hidden', 'true');
         calendarIcon.setAttribute('focusable', 'false');
         calendarIcon.innerHTML = '<rect x="3.5" y="5" width="17" height="16" rx="2"></rect><path d="M7.5 3v4M16.5 3v4M3.5 10h17"></path>';
+        if (ageLabel) {
+            ageLabel.id = 'birthday-age-summary';
+            ageLabel.setAttribute('aria-live', 'polite');
+            trigger.append(ageLabel);
+        }
         trigger.append(calendarIcon);
 
         calendar.id = calendarId;
@@ -275,9 +281,8 @@
             const date = new Date(Number(yearSelect.value), Number(monthSelect.value), 1);
             if (date.getFullYear() < 1) return;
             visibleMonth = date;
-            monthYearPicker.hidden = true;
-            monthLabel.setAttribute('aria-expanded', 'false');
             renderCalendar();
+            positionCalendar();
         }
         monthSelect.addEventListener('change', applySelectedMonthYear);
         yearSelect.addEventListener('change', applySelectedMonthYear);
