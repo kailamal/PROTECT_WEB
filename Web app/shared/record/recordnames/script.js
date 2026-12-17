@@ -41,12 +41,13 @@ function historyEntry(date, title, detail) {
 }
 
 function render() {
-    document.title = `${client.client} | PROTECT`;
-    byId('client-name').textContent = client.client;
-    byId('upload-case').textContent = `${client.client} \u00b7 ${client.caseId.slice(0, 6).toUpperCase()}`;
-    byId('upload-case-documents-title').textContent = `Documents for ${client.client}`;
+    const formattedClientName = window.ProtectFormatClientName(client.client);
+    document.title = `${formattedClientName} | PROTECT`;
+    byId('client-name').textContent = formattedClientName;
+    byId('upload-case').textContent = `${formattedClientName} \u00b7 ${client.caseId.slice(0, 6).toUpperCase()}`;
+    byId('upload-case-documents-title').textContent = `Documents for ${formattedClientName}`;
     const avatar = byId('client-avatar');
-    const initials = client.client.trim().split(/\s+/)
+    const initials = formattedClientName.replace(',', '').trim().split(/\s+/).filter(part => !/^\p{L}\.$/u.test(part))
         .slice(0, 2).map(part => part.charAt(0)).join('').toUpperCase();
     avatar.textContent = initials;
     if (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(client.profilePhoto)) {
@@ -81,7 +82,9 @@ function render() {
             const label = document.createElement('dt');
             label.textContent = (client.number && importedFieldLabels.get(key)) || overviewLabels.get(key);
             const valueElement = document.createElement('dd');
-            const value = key === 'number' ? client.number || records.indexOf(client) + 1 : client[key];
+            if (key === 'offense') valueElement.classList.add('offense-list-value');
+            const value = key === 'number' ? client.number || records.indexOf(client) + 1
+                : key === 'client' ? formattedClientName : client[key];
             valueElement.textContent = value === '' || value == null ? '\u2014' : value;
             fields.append(label, valueElement);
         });
@@ -142,7 +145,114 @@ if (!client) {
         ['Date Received', 'received'], ['Date Granted', 'granted'], ['Term', 'term']
     ];
     const editForm = byId('edit-form');
+    let offenseEntries;
+    let activeOffenseControl;
+    const offenseOptions = [
+        'For court verification', 'Revised Penal Code (Act No. 3815)',
+        'Batas Pambansa Blg. 22 — Bouncing Checks Law', 'RA 4136 — Land Transportation and Traffic Code',
+        'RA 7610 — Special Protection of Children Against Abuse, Exploitation and Discrimination Act',
+        'RA 7832 — Anti-Electricity and Electric Transmission Lines/Materials Pilferage Act',
+        'RA 8484 — Access Devices Regulation Act', 'RA 8749 — Philippine Clean Air Act',
+        'RA 8792 — Electronic Commerce Act', 'RA 9003 — Ecological Solid Waste Management Act',
+        'RA 9165 — Comprehensive Dangerous Drugs Act',
+        'RA 9262 — Anti-Violence Against Women and Their Children Act',
+        'RA 10173 — Data Privacy Act', 'RA 10175 — Cybercrime Prevention Act',
+        'RA 10586 — Anti-Drunk and Drugged Driving Act',
+        'RA 10591 — Comprehensive Firearms and Ammunition Regulation Act',
+        'RA 10883 — New Anti-Carnapping Act', 'RA 10913 — Anti-Distracted Driving Act',
+        'RA 11313 — Safe Spaces Act', 'RA 11934 — SIM Registration Act',
+        'RA 3019 — Anti-Graft and Corrupt Practices Act',
+        'RA 6713 — Code of Conduct and Ethical Standards for Public Officials and Employees',
+        'RA 8049, as amended by RA 11053 — Anti-Hazing Act',
+        'RA 9147 — Wildlife Resources Conservation and Protection Act',
+        'RA 9208, as amended — Anti-Trafficking in Persons Act', 'RA 9287 — Illegal Numbers Games',
+        'RA 9995 — Anti-Photo and Video Voyeurism Act',
+        'RA 11235 — Motorcycle Crime Prevention Act', 'RA 11930 — Anti-OSAEC and Anti-CSAEM Act'
+    ];
+    const offenseMenu = document.createElement('div');
+    offenseMenu.className = 'app-select-menu offense-menu';
+    offenseMenu.setAttribute('role', 'listbox');
+    offenseMenu.setAttribute('aria-label', 'Offense options');
+    offenseMenu.hidden = true;
+    document.body.append(offenseMenu);
+    function closeOffenseMenu() {
+        if (activeOffenseControl) {
+            activeOffenseControl.input.setAttribute('aria-expanded', 'false');
+            activeOffenseControl.toggle.setAttribute('aria-expanded', 'false');
+        }
+        offenseMenu.hidden = true;
+        activeOffenseControl = null;
+    }
+    function positionOffenseMenu() {
+        if (!activeOffenseControl) return;
+        const rect = activeOffenseControl.input.getBoundingClientRect();
+        const width = Math.min(rect.width, window.innerWidth - 16);
+        const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
+        const height = Math.min(offenseMenu.scrollHeight, 280);
+        const below = rect.bottom + height + 8 <= window.innerHeight;
+        offenseMenu.style.width = `${width}px`;
+        offenseMenu.style.left = `${left}px`;
+        offenseMenu.style.top = `${below ? rect.bottom + 4 : Math.max(8, rect.top - height - 4)}px`;
+        offenseMenu.dataset.placement = below ? 'below' : 'above';
+    }
+    function openOffenseMenu(control, query = control.input.value) {
+        activeOffenseControl = control;
+        const normalized = query.trim().toLocaleLowerCase();
+        const matches = offenseOptions.filter(value => value.toLocaleLowerCase().includes(normalized));
+        offenseMenu.replaceChildren(...matches.map(value => {
+            const option = document.createElement('div');
+            option.className = 'app-select-option';
+            option.setAttribute('role', 'option');
+            option.textContent = value;
+            option.addEventListener('pointerdown', event => event.preventDefault());
+            option.addEventListener('click', () => {
+                control.input.value = value;
+                control.input.dispatchEvent(new Event('input', { bubbles: true }));
+                control.input.dispatchEvent(new Event('change', { bubbles: true }));
+                closeOffenseMenu();
+            });
+            return option;
+        }));
+        if (!matches.length) {
+            const empty = document.createElement('div');
+            empty.className = 'app-select-option';
+            empty.textContent = 'No matching offenses';
+            offenseMenu.append(empty);
+        }
+        offenseMenu.hidden = false;
+        control.input.setAttribute('aria-expanded', 'true');
+        control.toggle.setAttribute('aria-expanded', 'true');
+        positionOffenseMenu();
+    }
+    document.addEventListener('pointerdown', event => {
+        if (activeOffenseControl && !activeOffenseControl.wrapper.contains(event.target) && !offenseMenu.contains(event.target)) {
+            closeOffenseMenu();
+        }
+    });
+    window.addEventListener('resize', positionOffenseMenu);
+    window.addEventListener('scroll', positionOffenseMenu, true);
     function appendEditField(container, [label, key]) {
+        if (key === 'offense') {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'multi-offense-field';
+            const heading = document.createElement('div');
+            heading.className = 'multi-offense-heading';
+            const title = document.createElement('span');
+            title.textContent = label;
+            const addButton = document.createElement('button');
+            addButton.type = 'button';
+            addButton.className = 'add-offense-button';
+            addButton.textContent = '+';
+            addButton.setAttribute('aria-label', 'Add another offense');
+            heading.append(title, addButton);
+            offenseEntries = document.createElement('div');
+            offenseEntries.className = 'multi-offense-entries';
+            wrapper.append(heading, offenseEntries);
+            container.append(wrapper);
+            addButton.addEventListener('click', () => addOffenseInput('', true));
+            addOffenseInput();
+            return;
+        }
         const wrapper = document.createElement('label');
         wrapper.textContent = label;
         const options = {
@@ -178,8 +288,56 @@ if (!client) {
         }
         input.required = key === 'client';
         input.readOnly = key === 'officer';
+        if (key === 'client') {
+            input.placeholder = 'Last, First M.';
+            input.addEventListener('blur', () => { input.value = window.ProtectFormatClientName(input.value); });
+        }
         wrapper.append(input);
         container.append(wrapper);
+    }
+    function addOffenseInput(value = '', focus = false) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'offense-control case-edit-offense-control';
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.name = 'offense-entry';
+        input.maxLength = 160;
+        input.placeholder = 'Enter an offense';
+        input.value = value;
+        input.setAttribute('aria-label', `Offense ${offenseEntries.children.length + 1}`);
+        input.setAttribute('role', 'combobox');
+        input.setAttribute('aria-autocomplete', 'list');
+        input.setAttribute('aria-haspopup', 'listbox');
+        input.setAttribute('aria-expanded', 'false');
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'offense-toggle case-edit-offense-toggle';
+        toggle.setAttribute('aria-label', 'Show offense options');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3 6 5 5 5-5"></path></svg>';
+        wrapper.append(input, toggle);
+        offenseEntries.append(wrapper);
+        const control = { wrapper, input, toggle };
+        input.addEventListener('focus', () => openOffenseMenu(control));
+        input.addEventListener('input', () => openOffenseMenu(control));
+        input.addEventListener('keydown', event => {
+            if (event.key === 'Escape') closeOffenseMenu();
+            else if (event.key === 'Enter' && !offenseMenu.hidden) {
+                event.preventDefault();
+                offenseMenu.querySelector('.app-select-option[role="option"]')?.click();
+            }
+        });
+        toggle.addEventListener('pointerdown', event => event.preventDefault());
+        toggle.addEventListener('click', () => {
+            if (activeOffenseControl === control && !offenseMenu.hidden) closeOffenseMenu();
+            else { input.focus({ preventScroll: true }); openOffenseMenu(control, ''); }
+        });
+        if (focus) input.focus();
+    }
+    function populateOffenseInputs(value) {
+        offenseEntries.replaceChildren();
+        const entries = String(value || '').split(/\r?\n/).map(item => item.trim()).filter(Boolean);
+        (entries.length ? entries : ['']).forEach(item => addOffenseInput(item));
     }
     editFieldGroups.forEach(([containerId, fields]) => {
         fields.forEach(field => appendEditField(byId(containerId), field));
@@ -203,8 +361,13 @@ if (!client) {
     }
     byId('edit-button').addEventListener('click', () => {
         editFields.forEach(([, key]) => {
+            if (key === 'offense') {
+                populateOffenseInputs(client.offense);
+                return;
+            }
             const field = editForm.elements.namedItem(key);
-            field.value = key === 'status' ? (ProtectStore.caseStatus(client) || '') : (client[key] ?? '');
+            field.value = key === 'status' ? (ProtectStore.caseStatus(client) || '')
+                : key === 'client' ? window.ProtectFormatClientName(client[key]) : (client[key] ?? '');
             if (field.type === 'date') window.ProtectCalendar?.refresh(field);
         });
         editForm.querySelectorAll('.case-edit-section').forEach((section, index) => {
@@ -230,10 +393,22 @@ if (!client) {
             byId('edit-error').textContent = 'Enter a client name.';
             return;
         }
+        const formattedName = window.ProtectFormatClientName(values.get('client'));
+        if (!/^.+,\s+\S+\s+[\p{L}]\.$/u.test(formattedName)) {
+            byId('edit-error').textContent = 'Enter the client name as Last, First, and middle initial (for example, Rivera, Abigail S.).';
+            return;
+        }
+        values.set('client', formattedName);
         const updated = { ...client, history: [...(client.history || [])] };
         const changes = {};
         editFields.forEach(([, key]) => {
             if (key === 'officer') return;
+            if (key === 'offense') {
+                const value = values.getAll('offense-entry').map(item => String(item).trim()).filter(Boolean).join('\n');
+                changes.offense = value;
+                updated.offense = value;
+                return;
+            }
             const value = String(values.get(key)).trim();
             changes[key] = value;
             updated[key] = value;

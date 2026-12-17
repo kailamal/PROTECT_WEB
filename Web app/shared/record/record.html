@@ -162,6 +162,7 @@
                                 <option>Active Supervision</option>
                                 <option>Under Investigation</option>
                                 <option>Terminate</option>
+                                <option>Terminated</option>
                             </select>
                         </div>
                         <div class="category-controls">
@@ -252,7 +253,8 @@
                             <div class="personal-fields-grid">
                                 <label>Name
                                     <input name="client" required maxlength="100" autocomplete="off"
-                                        pattern="\s*\p{Lu}.*" title="Start the name with an uppercase letter.">
+                                        pattern="\s*\p{Lu}.*" placeholder="Last, First M."
+                                        title="Enter the name as Last, First M. (for example, Rivera, Abigail S.).">
                                 </label>
                                 <label class="birthday-field">Birthday
                                     <input autocomplete="off" name="dateOfBirth" type="date" max="">
@@ -482,6 +484,7 @@
 
         <script src="data.js?v=automatic-termination-1"></script>
         <script src="document-files.js?v=shared-cases-1"></script>
+        <script src="name-format.js?v=client-name-format-1"></script>
         <script src="vendor/intl-tel-input/build/js/intlTelInputWithUtils.min.js"></script>
         <script src="workbook.js"></script>
         <script src="script.js?v=automatic-termination-1">

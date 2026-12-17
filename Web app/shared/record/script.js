@@ -15,6 +15,7 @@ const categoriesByStatus = {
 let currentView = 'active';
 const savingStatuses = new Set();
 const caseStatuses = ['Absconding probationer', 'Active Supervision', 'Under Investigation', 'Terminate'];
+const terminatedStatuses = ['Terminated'];
 
 function fitRecordListToViewport() {
     if (window.matchMedia('(max-width: 650px)').matches) {
@@ -53,8 +54,8 @@ function filteredRecords() {
             (!officer || record.officer === officer) &&
             matchesStatus;
     }).sort((first, second) => clientNameOrder.compare(
-        (first.client || '').trim(),
-        (second.client || '').trim()
+        window.ProtectFormatClientName(first.client),
+        window.ProtectFormatClientName(second.client)
     ));
 }
 
@@ -329,7 +330,8 @@ function showStatusGuide() {
         ['Absconding probationer', 'Difficult to contact or locate, and unresponsive or uncooperative during follow-ups.'],
         ['Active Supervision', 'Cooperates, communicates regularly, and submits daily reports.'],
         ['Under Investigation', 'Has yet to submit today’s report and is still being monitored.'],
-        ['Terminate', 'The case is in its final supervision month or has been officially closed.']
+        ['Terminate', 'The case is in its final supervision month and is awaiting final termination.'],
+        ['Terminated', 'The case has been officially terminated and moved to Archived.']
     ];
     const dialog = byId('details-dialog');
     const list = document.createElement('ul');
@@ -360,9 +362,9 @@ function openRecord(record) {
 }
 
 async function saveCaseStatus(record, status) {
-    if (!caseStatuses.includes(status) || savingStatuses.has(record.caseId) ||
+    if (![...caseStatuses, ...terminatedStatuses].includes(status) || savingStatuses.has(record.caseId) ||
         status === ProtectStore.caseStatus(record)) return;
-    const updated = { ...record, archived: false, status };
+    const updated = { ...record, archived: status === 'Terminated', status };
     const entry = {
         date: new Date().toLocaleDateString('en-GB', {
             day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Manila'
@@ -378,6 +380,8 @@ async function saveCaseStatus(record, status) {
             record.officerId === window.ProtectCurrentUser.id;
         if (canWrite) {
             await ProtectStore.update(updated);
+        } else if (status === 'Terminated') {
+            await ProtectStore.manageSharedCase(updated, 'terminate');
         } else {
             // Save the new status while the case is still archived so an unsuccessful
             // restore never exposes the case with its previous status.
@@ -385,7 +389,7 @@ async function saveCaseStatus(record, status) {
             await ProtectStore.updateSharedOverview(statusUpdate, {
                 client: record.client, supervision: record.supervision, status
             });
-            if (record.archived) {
+            if (record.archived && status !== 'Terminated') {
                 await ProtectStore.manageSharedCase({ ...statusUpdate, archived: false }, 'restore');
             }
         }
@@ -417,12 +421,14 @@ function caseStatusControl(record) {
     select.setAttribute('aria-label', `Case status for ${record.client}`);
     select.className = 'case-status-select';
     select.disabled = savingStatuses.has(record.caseId);
-    if (!caseStatuses.includes(status)) {
+    const availableStatuses = status === 'Terminate' || status === 'Terminated'
+        ? terminatedStatuses : caseStatuses;
+    if (!availableStatuses.includes(status)) {
         const placeholder = new Option(status || 'Select status', status || '');
         placeholder.disabled = true;
         select.append(placeholder);
     }
-    select.append(...caseStatuses.map(option => new Option(option, option)));
+    select.append(...availableStatuses.map(option => new Option(option, option)));
     select.value = status || '';
     select.addEventListener('change', () => {
         const selectedStatus = select.value;
@@ -486,7 +492,7 @@ function render() {
         identity.className = 'record-identity';
         const name = document.createElement('span');
         name.className = 'client-name';
-        name.textContent = record.client;
+        name.textContent = window.ProtectFormatClientName(record.client);
         const id = document.createElement('span');
         id.className = 'case-id';
         id.textContent = record.docket || '\u2014';
@@ -534,7 +540,8 @@ function render() {
 
 function applyStatusFilter() {
     const status = byId('status-filter').value;
-    if (status && status !== 'Terminate') currentView = 'active';
+    if (status === 'Terminated') currentView = 'archived';
+    else if (status && status !== 'Terminate') currentView = 'active';
     recordListBox.scrollTop = 0;
     render();
 }
@@ -556,6 +563,10 @@ window.addEventListener('load', fitRecordListToViewport);
 const recordForm = byId('record-form');
 let additionalCases = [];
 const birthdayInput = recordForm.querySelector('[name="dateOfBirth"]');
+const clientNameInput = recordForm.querySelector('[name="client"]');
+clientNameInput.addEventListener('blur', () => {
+    clientNameInput.value = window.ProtectFormatClientName(clientNameInput.value);
+});
 function updateAgeFromBirthday() {
     const birthday = birthdayInput.value;
     const today = new Date();
@@ -960,6 +971,12 @@ recordForm.addEventListener('submit', async event => {
     }
 
     const record = Object.fromEntries([...new FormData(recordForm)].map(([key, value]) => [key, value.trim()]));
+    record.client = window.ProtectFormatClientName(record.client);
+    if (!/^.+,\s+\S+\s+[\p{L}]\.$/u.test(record.client)) {
+        formError.textContent = 'Enter the client name as Last, First, and middle initial (for example, Rivera, Abigail S.).';
+        clientNameInput.focus();
+        return;
+    }
     if (record.contact) {
         if (!/^[+\d\s().-]+$/.test(record.contact) || !mobilePicker.isValidNumber()) {
             if (recordStep !== 0) showRecordStep(0);

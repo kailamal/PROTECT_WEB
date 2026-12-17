@@ -203,7 +203,8 @@ window.ProtectStore = (() => {
         sessionStorage.removeItem(key);
     }
     function caseStatus(record) {
-        if (record.archived || record.status === 'Terminated' || record.status === 'Terminate') return 'Terminate';
+        if (record.archived || record.status === 'Terminated') return 'Terminated';
+        if (record.status === 'Terminate') return 'Terminate';
         const endDate = record.end;
         if (typeof endDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
             const today = manilaDate.format(new Date());
