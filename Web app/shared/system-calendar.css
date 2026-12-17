@@ -119,6 +119,7 @@
     background: #fff;
     color: #342d32;
     font: inherit;
+    appearance: auto;
 }
 
 .system-calendar-nav {

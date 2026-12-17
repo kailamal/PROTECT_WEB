@@ -151,6 +151,8 @@
         const monthYearPicker = makeElement('div', 'system-calendar-month-year-picker');
         const monthSelect = makeElement('select', 'system-calendar-month-select');
         const yearSelect = makeElement('select', 'system-calendar-year-select');
+        monthSelect.dataset.nativeSelect = '';
+        yearSelect.dataset.nativeSelect = '';
         monthSelect.setAttribute('aria-label', 'Month');
         yearSelect.setAttribute('aria-label', 'Year');
         for (let month = 0; month < 12; month += 1) {
