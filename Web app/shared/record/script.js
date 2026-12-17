@@ -556,21 +556,30 @@ window.addEventListener('load', fitRecordListToViewport);
 const recordForm = byId('record-form');
 let additionalCases = [];
 const birthdayInput = recordForm.querySelector('[name="dateOfBirth"]');
-const ageInput = recordForm.querySelector('[name="age"]');
+const birthdayAgeSummary = byId('birthday-age-summary');
 function updateAgeFromBirthday() {
     const birthday = birthdayInput.value;
     const today = new Date();
     const todayValue = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
     birthdayInput.max = todayValue;
-    if (!birthday || birthday > todayValue) { ageInput.value = ''; return; }
+    if (!birthday || birthday > todayValue) {
+        birthdayAgeSummary.textContent = '';
+        return;
+    }
     const [year, month, day] = birthday.split('-').map(Number);
     let age = today.getFullYear() - year;
     if (today.getMonth() + 1 < month || (today.getMonth() + 1 === month && today.getDate() < day)) age--;
-    ageInput.value = String(age);
+    birthdayAgeSummary.textContent = `Age: ${age}`;
+    recordForm.querySelector('[name="age"]')?.remove();
+    recordForm.insertAdjacentHTML('beforeend', `<input type="hidden" name="age" value="${age}">`);
 }
 birthdayInput.addEventListener('input', updateAgeFromBirthday);
 birthdayInput.addEventListener('change', updateAgeFromBirthday);
 updateAgeFromBirthday();
+window.setInterval(updateAgeFromBirthday, 60 * 60 * 1000);
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) updateAgeFromBirthday();
+});
 const mobileInput = byId('mobile-contact');
 const mobilePicker = window.intlTelInput(mobileInput, {
     initialCountry: 'ph',

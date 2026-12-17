@@ -81,6 +81,35 @@
     font-size: 17px;
     font-weight: 700;
     text-align: center;
+    border: 0;
+    padding: 4px 8px;
+    border-radius: 5px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.system-calendar-header .system-calendar-month:hover,
+.system-calendar-header .system-calendar-month[aria-expanded="true"] {
+    background: #ffffff24;
+}
+
+.system-calendar-month-year-picker {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 4px 0 2px;
+}
+
+.system-calendar-month-year-picker[hidden] { display: none; }
+.system-calendar-month-year-picker select {
+    min-height: 32px;
+    border: 1px solid #ffffff80;
+    border-radius: 5px;
+    padding: 4px 8px;
+    background: #fff;
+    color: #342d32;
+    font: inherit;
 }
 
 .system-calendar-nav {

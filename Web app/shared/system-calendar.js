@@ -118,7 +118,7 @@
         const header = makeElement('div', 'system-calendar-header');
         const previousButton = makeElement('button', 'system-calendar-nav');
         const nextButton = makeElement('button', 'system-calendar-nav');
-        const monthLabel = makeElement('h2', 'system-calendar-month');
+        const monthLabel = makeElement('button', 'system-calendar-month');
         const weekdayRow = makeElement('div', 'system-calendar-weekdays');
         const daysGrid = makeElement('div', 'system-calendar-days');
         const footer = makeElement('div', 'system-calendar-footer');
@@ -131,7 +131,9 @@
         nextButton.type = 'button';
         nextButton.setAttribute('aria-label', 'Next month');
         nextButton.append(makeArrow('next'));
-        monthLabel.setAttribute('aria-live', 'polite');
+        monthLabel.type = 'button';
+        monthLabel.setAttribute('aria-label', 'Choose month and year');
+        monthLabel.setAttribute('aria-expanded', 'false');
         weekdayRow.setAttribute('aria-hidden', 'true');
         weekdays.forEach(day => weekdayRow.append(makeElement('span', '', day)));
         clearButton.type = 'button';
@@ -140,6 +142,19 @@
         footer.append(clearButton, todayButton);
         calendar.append(header, weekdayRow, daysGrid, footer);
         picker.append(trigger, calendar);
+        const monthYearPicker = makeElement('div', 'system-calendar-month-year-picker');
+        const monthSelect = makeElement('select', 'system-calendar-month-select');
+        const yearSelect = makeElement('select', 'system-calendar-year-select');
+        monthSelect.setAttribute('aria-label', 'Month');
+        yearSelect.setAttribute('aria-label', 'Year');
+        for (let month = 0; month < 12; month += 1) {
+            const option = makeElement('option', '', new Intl.DateTimeFormat('en-US', { month: 'long' }).format(new Date(2020, month, 1)));
+            option.value = String(month);
+            monthSelect.append(option);
+        }
+        monthYearPicker.append(monthSelect, yearSelect);
+        monthYearPicker.hidden = true;
+        header.append(monthYearPicker);
 
         function updateTrigger() {
             trigger.disabled = input.matches(':disabled') || input.readOnly;
@@ -162,6 +177,17 @@
             const selectedValue = input.value;
             const currentDate = todayFormatter.format(new Date());
             monthLabel.textContent = monthFormatter.format(visibleMonth);
+            monthSelect.value = String(month);
+            yearSelect.replaceChildren();
+            const currentYear = visibleMonth.getFullYear();
+            const minYear = input.min ? Number(input.min.slice(0, 4)) : 1900;
+            const maxYear = input.max ? Number(input.max.slice(0, 4)) : new Date().getFullYear() + 20;
+            for (let yearOption = Math.max(1, minYear); yearOption <= Math.max(currentYear, maxYear); yearOption += 1) {
+                const option = makeElement('option', '', String(yearOption));
+                option.value = String(yearOption);
+                yearSelect.append(option);
+            }
+            yearSelect.value = String(currentYear);
             daysGrid.replaceChildren();
 
             for (let index = 0; index < 42; index += 1) {
@@ -239,6 +265,22 @@
             visibleMonth = nextMonth;
             renderCalendar();
         }
+
+        monthLabel.addEventListener('click', () => {
+            monthYearPicker.hidden = !monthYearPicker.hidden;
+            monthLabel.setAttribute('aria-expanded', String(!monthYearPicker.hidden));
+            if (!monthYearPicker.hidden) monthSelect.focus();
+        });
+        function applySelectedMonthYear() {
+            const date = new Date(Number(yearSelect.value), Number(monthSelect.value), 1);
+            if (date.getFullYear() < 1) return;
+            visibleMonth = date;
+            monthYearPicker.hidden = true;
+            monthLabel.setAttribute('aria-expanded', 'false');
+            renderCalendar();
+        }
+        monthSelect.addEventListener('change', applySelectedMonthYear);
+        yearSelect.addEventListener('change', applySelectedMonthYear);
 
         trigger.addEventListener('click', () => {
             if (calendar.matches(':popover-open')) closeCalendar();
