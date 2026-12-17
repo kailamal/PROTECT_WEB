@@ -1,30 +1,116 @@
 'use strict';
 
-const analyticsDate = document.getElementById('analytics-date');
 const activityChart = document.getElementById('activity-chart');
 const manilaDate = new Intl.DateTimeFormat('sv-SE', {
     timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit'
 });
 const today = () => manilaDate.format(new Date());
+let selectedAnalyticsDate = today();
 const analyticsSyncStatus = document.getElementById('analytics-sync-status');
 const periodButtons = document.querySelectorAll('.analytics-period-card');
 const monthFormat = new Intl.DateTimeFormat('en-PH', { timeZone: 'UTC', month: 'long', year: 'numeric' });
+const periodPicker = document.getElementById('analytics-period-picker');
+const periodPickerTitle = document.getElementById('analytics-picker-title');
+const periodPickerOptions = document.getElementById('analytics-period-picker-options');
 let analyticsMode = 'day';
+let lastPeriodButtonClick = '';
+
+function closePeriodPicker() {
+    periodPicker.hidden = true;
+}
+
+function openPeriodPicker(mode) {
+    const records = ProtectStore.load();
+    const selected = selectedAnalyticsDate || today();
+    const [selectedYear, selectedMonth] = selected.split('-').map(Number);
+    const yearValues = [...new Set(records.map(record => ProtectStore.recordDate(record).slice(0, 4))
+        .filter(year => /^\d{4}$/.test(year)).map(Number))];
+    const currentYear = Number(today().slice(0, 4));
+    const earliestYear = Math.min(currentYear, ...yearValues);
+    const years = Array.from({ length: currentYear - earliestYear + 1 }, (_, index) => currentYear - index);
+    const counts = new Map();
+    for (const record of records) {
+        const date = ProtectStore.recordDate(record);
+        const key = mode === 'day' ? date : mode === 'month' ? date.slice(0, 7) : date.slice(0, 4);
+        const validKey = mode === 'day' ? /^\d{4}-\d{2}-\d{2}$/
+            : mode === 'month' ? /^\d{4}-\d{2}$/ : /^\d{4}$/;
+        if (validKey.test(key)) counts.set(key, (counts.get(key) || 0) + 1);
+    }
+    periodPickerOptions.replaceChildren();
+    if (mode === 'day') {
+        periodPickerTitle.textContent = `Choose a day in ${monthFormat.format(new Date(`${selected.slice(0, 7)}-01T00:00:00Z`))}`;
+        periodPickerOptions.className = 'analytics-period-picker-options day-options';
+        const daysInMonth = new Date(Date.UTC(selectedYear, selectedMonth, 0)).getUTCDate();
+        for (let day = 1; day <= daysInMonth; day++) {
+            const key = `${selectedYear}-${String(selectedMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'analytics-period-card analytics-period-day';
+            button.setAttribute('aria-pressed', String(key === selected));
+            button.innerHTML = `<strong>${day}</strong><span class="analytics-period-count">${counts.get(key) || 0} records</span>`;
+            button.addEventListener('click', () => selectPeriodDate(selectedYear, selectedMonth, 'day', day));
+            periodPickerOptions.append(button);
+        }
+    } else if (mode === 'month') {
+        periodPickerTitle.textContent = `Choose a month in ${selectedYear}`;
+        periodPickerOptions.className = 'analytics-period-picker-options month-options';
+        for (let month = 1; month <= 12; month++) {
+            const key = `${selectedYear}-${String(month).padStart(2, '0')}`;
+            const name = new Intl.DateTimeFormat('en-PH', { timeZone: 'UTC', month: 'long' })
+                .format(new Date(`${key}-01T00:00:00Z`));
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'analytics-period-card analytics-period-month';
+            button.setAttribute('aria-pressed', String(month === selectedMonth));
+            button.innerHTML = `<strong>${name}</strong><span class="analytics-period-count">${counts.get(key) || 0} records</span>`;
+            button.addEventListener('click', () => selectPeriodDate(selectedYear, month, 'month'));
+            periodPickerOptions.append(button);
+        }
+    } else {
+        periodPickerTitle.textContent = 'Choose a year';
+        periodPickerOptions.className = 'analytics-period-picker-options year-options';
+        for (const year of years) {
+            const key = String(year);
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'analytics-period-card analytics-period-year';
+            button.setAttribute('aria-pressed', String(year === selectedYear));
+            button.innerHTML = `<strong>${year}</strong><span class="analytics-period-count">${counts.get(key) || 0} records</span>`;
+            button.addEventListener('click', () => selectPeriodDate(year, selectedMonth, 'year'));
+            periodPickerOptions.append(button);
+        }
+    }
+    periodPicker.hidden = false;
+    (periodPickerOptions.querySelector('[aria-pressed="true"]') || periodPicker.querySelector('button'))?.focus();
+}
+
+function selectPeriodDate(year, month, mode, day = 1) {
+    selectedAnalyticsDate = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    analyticsMode = mode;
+    lastPeriodButtonClick = mode;
+    closePeriodPicker();
+    renderAnalytics();
+    window.dispatchEvent(new Event('analytics-period-change'));
+}
 
 for (const button of periodButtons) {
     button.addEventListener('click', () => {
+        const mode = button.dataset.period;
+        if (mode === analyticsMode && lastPeriodButtonClick === mode) {
+            openPeriodPicker(mode);
+            return;
+        }
         analyticsMode = button.dataset.period;
+        lastPeriodButtonClick = mode;
+        closePeriodPicker();
         renderAnalytics();
         window.dispatchEvent(new Event('analytics-period-change'));
     });
 }
-analyticsDate.value = today();
-analyticsDate.addEventListener('change', () => {
-    if (!analyticsDate.value) analyticsDate.value = today();
-    window.ProtectCalendar?.refresh(analyticsDate);
-    renderAnalytics();
+document.getElementById('analytics-picker-close').addEventListener('click', closePeriodPicker);
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !periodPicker.hidden) closePeriodPicker();
 });
-
 function svgElement(name, attributes, label = '') {
     const element = document.createElementNS('http://www.w3.org/2000/svg', name);
     for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
@@ -68,7 +154,7 @@ function dateInManila(value) {
 }
 
 function getAnalyticsPeriod(mode = analyticsMode) {
-    const date = analyticsDate.value || today();
+    const date = selectedAnalyticsDate || today();
     const [year, month] = date.split('-');
     const monthKey = `${year}-${month}`;
     if (mode === 'month') return {

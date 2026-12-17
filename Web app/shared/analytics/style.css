@@ -1190,6 +1190,25 @@ dialog p {
     border-radius: 12px;
 }
 
+.demographics-analytics-card {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.demographic-analytics-panel { min-width: 0; }
+
+.demographic-analytics-panel + .demographic-analytics-panel {
+    padding-left: 12px;
+    border-left: 1px solid #eadbd3;
+}
+
+.demographic-analytics-panel h3 {
+    margin: 0;
+    color: #263248;
+    font-size: 16px;
+}
+
 .client-analytics-card h3 {
     margin: 0;
     color: #263248;
@@ -1221,7 +1240,7 @@ dialog p {
     overflow-x: auto;
 }
 
-.client-analytics-card table {
+:is(.client-analytics-card, .demographic-analytics-panel) table {
     width: 100%;
     min-width: 0;
     table-layout: auto;
@@ -1229,8 +1248,7 @@ dialog p {
     white-space: normal;
 }
 
-.client-analytics-card th,
-.client-analytics-card td {
+:is(.client-analytics-card, .demographic-analytics-panel) :is(th, td) {
     width: auto;
     height: auto;
     padding: 4px 7px;
@@ -1238,12 +1256,12 @@ dialog p {
     white-space: nowrap;
 }
 
-.client-analytics-card th:first-child {
+:is(.client-analytics-card, .demographic-analytics-panel) th:first-child {
     white-space: normal;
     overflow-wrap: anywhere;
 }
 
-.client-analytics-card tbody th {
+:is(.client-analytics-card, .demographic-analytics-panel) tbody th {
     background: transparent;
     border-bottom: 1px solid #eee3dc;
 }
@@ -1357,7 +1375,8 @@ dialog p {
     content: '';
 }
 
-.client-analytics-card .client-analytics-note {
+.client-analytics-card .client-analytics-note,
+.demographic-analytics-panel .client-analytics-note {
     font-size: 12px;
 }
 
@@ -1417,6 +1436,68 @@ body.analytics-shell {
     background: linear-gradient(110deg, #861728 0%, #a7192b 68%, #d66b24 100%);
     color: #fff;
     font-size: 15px;
+}
+
+.analytics-period-panel { position: relative; }
+
+.analytics-period-picker {
+    position: fixed;
+    z-index: 30;
+    top: 50%;
+    right: 20px;
+    width: min(360px, calc(100vw - 32px));
+    max-height: min(78vh, 680px);
+    padding: 14px;
+    overflow: auto;
+    transform: translateY(-50%);
+    border: 2px solid #ed7b23;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 16px 48px #38241635;
+}
+
+.analytics-period-picker[hidden] { display: none; }
+
+.analytics-period-picker > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 4px 10px;
+}
+
+.analytics-period-picker h3 { margin: 0; color: #263248; font-size: 17px; }
+
+.analytics-period-picker > header button {
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 8px;
+    background: #fff1e5;
+    color: #92410d;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.analytics-period-picker-options { display: grid; gap: 8px; }
+.analytics-period-picker-options.day-options { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.analytics-period-picker-options.month-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.analytics-period-picker-options.year-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.analytics-period-picker-options .analytics-period-card { padding: 10px; }
+
+.analytics-period-picker-options.day-options .analytics-period-card {
+    justify-items: center;
+    padding: 8px 2px;
+    text-align: center;
+}
+
+.analytics-period-picker-options.day-options .analytics-period-count {
+    font-size: 10px;
+}
+
+@media (max-width: 600px) {
+    .analytics-period-picker { right: 10px; }
+    .analytics-period-picker-options.day-options { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
 .analytics-period-cards {
@@ -1522,7 +1603,8 @@ body.analytics-shell {
         margin: 0 auto 6px;
     }
 
-    .client-analytics-card:has(.client-gender-visual) {
+    .client-analytics-card:has(.client-gender-visual):not(.demographics-analytics-card),
+    .demographic-analytics-panel:has(.client-gender-visual) {
         display: grid;
         grid-template-columns: minmax(92px, 1fr) minmax(0, 3.5fr);
         align-content: start;
@@ -1530,7 +1612,8 @@ body.analytics-shell {
         gap: 5px 12px;
     }
 
-    .client-analytics-card:has(.client-gender-visual) > :is(h3, p) {
+    .client-analytics-card:has(.client-gender-visual):not(.demographics-analytics-card) > :is(h3, p),
+    .demographic-analytics-panel:has(.client-gender-visual) > :is(h3, p) {
         grid-column: 1 / -1;
     }
 
@@ -1638,5 +1721,15 @@ body.analytics-shell {
 
     .analytics-page .metric-card {
         min-height: 94px;
+    }
+}
+
+@media (max-width: 650px) {
+    .demographics-analytics-card { grid-template-columns: minmax(0, 1fr); }
+    .demographic-analytics-panel + .demographic-analytics-panel {
+        padding-top: 12px;
+        padding-left: 0;
+        border-top: 1px solid #eadbd3;
+        border-left: 0;
     }
 }

@@ -131,7 +131,9 @@ if (typeof URLSearchParams !== 'undefined') {
     const errors = {
         session: 'Your sign-in session could not be verified. Please sign in again. Use the same browser address for every page.',
         connection: 'The dashboard could not verify your session with Supabase. Check your connection and try again.',
-        configuration: 'The dashboard could not initialize authentication. Check auth/config.js and reload.'
+        configuration: 'The dashboard could not initialize authentication. Check auth/config.js and reload.',
+        'another-tab': 'This administrator account is already open in another tab. Sign in from one tab only.',
+        'single-tab-unavailable': 'This browser cannot enforce one administrator tab. Open the app in an updated version of Chrome.'
     };
     if (reason && errors[reason]) message(errors[reason]);
 }

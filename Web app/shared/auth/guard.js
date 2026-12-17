@@ -8,6 +8,9 @@
     let signingOut = false;
     let officialPresence;
     let presenceStarting = false;
+    let adminTabLockHeld = false;
+    let releaseAdminTabLock;
+    let signOutRedirectReason = '';
     let activeOfficialsCountLoading = false;
     const activeOfficialsCount = document.getElementById('active-officials-count');
     const onlineOfficialsCount = document.getElementById('officials-online-count');
@@ -110,6 +113,56 @@
         const destination = new URL(signInUrl);
         if (reason) destination.searchParams.set('auth_error', reason);
         location.replace(destination.href);
+    }
+
+    async function acquireAdminTabLock(user) {
+        if (window.ProtectCurrentProfile?.role !== 'administrator') return true;
+        if (adminTabLockHeld) return true;
+        if (!navigator.locks?.request) {
+            signOutRedirectReason = 'single-tab-unavailable';
+            try {
+                await auth.client.auth.signOut({ scope: 'local' });
+            } catch (error) {
+                console.error('Could not clear the administrator session without tab locking.', error);
+            }
+            redirect('single-tab-unavailable');
+            return false;
+        }
+
+        let resolveAcquired;
+        const acquiredResult = new Promise(resolve => { resolveAcquired = resolve; });
+        void navigator.locks.request(`protect-admin-single-tab:${user.id}`, {
+            mode: 'exclusive', ifAvailable: true
+        }, lock => {
+            if (!lock) {
+                resolveAcquired(false);
+                return;
+            }
+            adminTabLockHeld = true;
+            resolveAcquired(true);
+            return new Promise(resolve => { releaseAdminTabLock = resolve; });
+        }).catch(error => {
+            console.error('Could not acquire the administrator tab lock.', error);
+            resolveAcquired(false);
+        });
+
+        if (await acquiredResult) return true;
+        signOutRedirectReason = 'another-tab';
+        try {
+            await auth.client.auth.signOut({ scope: 'local' });
+        } catch (error) {
+            console.error('Could not clear the extra administrator tab session.', error);
+        }
+        redirect('another-tab');
+        return false;
+    }
+
+    function releaseAdminTab() {
+        if (!releaseAdminTabLock) return;
+        const release = releaseAdminTabLock;
+        releaseAdminTabLock = undefined;
+        adminTabLockHeld = false;
+        release();
     }
     function bindSignOut(button, status) {
         const label = button.textContent;
@@ -389,13 +442,14 @@
             const { data: profile, error: profileError } = await auth.client
                 .from('official_profiles').select('role,is_active').eq('id', data.user.id).maybeSingle();
             if (profileError) { redirect('connection'); return; }
+            window.ProtectCurrentProfile = profile;
+            if (!await acquireAdminTabLock(data.user)) return;
             if (profile?.role === 'mobile_walk_ins') {
                 window.ProtectSidebarIdentity?.clear();
                 redirect('mobile-disabled');
                 return;
             }
             window.ProtectCurrentUser = data.user;
-            window.ProtectCurrentProfile = profile;
             if (profile?.is_active && profile.role !== 'mobile_walk_ins') {
                 void loadActiveOfficials();
                 void startOfficialPresence(data.user);
@@ -421,7 +475,10 @@
         auth.client.auth.onAuthStateChange((event, session) => {
             if (event === 'SIGNED_OUT') {
                 stopOfficialPresence();
-                redirect();
+                releaseAdminTab();
+                const reason = signOutRedirectReason;
+                signOutRedirectReason = '';
+                redirect(reason);
             }
             const user = session?.user;
             if (event === 'USER_UPDATED' && user && user.id === window.ProtectCurrentUser?.id) {
@@ -436,7 +493,10 @@
             }
         });
     }
-    window.addEventListener('pagehide', stopOfficialPresence);
+    window.addEventListener('pagehide', () => {
+        stopOfficialPresence();
+        releaseAdminTab();
+    });
     window.addEventListener('focus', () => { void loadActiveOfficials(); });
     window.setInterval(() => {
         if (!document.hidden) void loadActiveOfficials();

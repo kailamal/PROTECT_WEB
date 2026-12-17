@@ -16,7 +16,12 @@
             const url = new URL(config.url);
             if (url.protocol !== 'https:') throw new Error('Project URL must start with https://');
             client = window.supabase.createClient(config.url, config.publishableKey, {
-                auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+                auth: {
+                    persistSession: true,
+                    autoRefreshToken: true,
+                    detectSessionInUrl: true,
+                    storage: window.sessionStorage
+                }
             });
         } catch (failure) {
             error = 'Check the Project URL and publishable key in auth/config.js.';

@@ -10,11 +10,11 @@ const overviewFields = [
     ['Court', 'court'], ['Criminal Case No.', 'criminalCase'], ['Offense', 'offense'],
     ['Rehab Type (OUT/IN)', 'rehab'], ['Complied', 'complied'], ['Address', 'area'],
     ['Occupation', 'occupation'], ['Educational Attainment', 'education'],
-    ['Age', 'age'], ['Gender', 'sex'], ['Sexuality', 'sexuality'], ['Mobile Number', 'contact'], ['Remarks', 'remarks'],
+    ['Age', 'age'], ['Gender', 'gender'], ['Sexuality', 'sexuality'], ['Mobile Number', 'contact'], ['Remarks', 'remarks'],
     ['Supervising-in-Charge', 'officer']
 ];
 const overviewGroups = [
-    ['Personal Details', ['number', 'client', 'sex', 'sexuality', 'age']],
+    ['Personal Details', ['number', 'client', 'gender', 'sexuality', 'age']],
     ['Court and Case Details', ['docket', 'court', 'criminalCase', 'offense']],
     ['Rehabilitation and Compliance', ['rehab', 'complied']],
     ['Other Information', ['area', 'occupation', 'education', 'contact', 'remarks', 'officer']]
@@ -84,7 +84,8 @@ function render() {
             const valueElement = document.createElement('dd');
             if (key === 'offense') valueElement.classList.add('offense-list-value');
             const value = key === 'number' ? client.number || records.indexOf(client) + 1
-                : key === 'client' ? formattedClientName : client[key];
+                : key === 'client' ? formattedClientName
+                : key === 'gender' ? client.gender ?? client.sex : client[key];
             valueElement.textContent = value === '' || value == null ? '\u2014' : value;
             fields.append(label, valueElement);
         });
@@ -132,7 +133,7 @@ if (!client) {
             ['Rehab Type (OUT/IN)', 'rehab'], ['Completed', 'complied']
         ]],
         ['edit-personal-fields', [
-            ['Age', 'age'], ['Gender', 'sex'], ['Sexuality', 'sexuality'], ['Address', 'area'],
+            ['Age', 'age'], ['Gender', 'gender'], ['Sexuality', 'sexuality'], ['Address', 'area'],
             ['Occupation', 'occupation'], ['Educational Attainment', 'education'], ['Remarks', 'remarks']
         ]],
         ['edit-contact-fields', [
@@ -258,13 +259,15 @@ if (!client) {
         const options = {
             rehab: ['', 'OUT', 'IN'],
             complied: ['', 'Yes', 'No'],
+            gender: ['', 'Female', 'Male'],
+            sexuality: ['', 'Gay', 'Bisexual', 'Lesbian', 'Other'],
             category: ['', 'Probation Integration', 'Probation Supervision'],
             supervision: ['Probation', 'Parole'],
-            sexuality: ['', 'Gay', 'Bisexual', 'Lesbian', 'Other'],
             status: ['', 'Absconding probationer', 'Active Supervision', 'Under Investigation', 'Terminate']
         };
-        if (['rehab', 'status', 'complied', 'sexuality'].includes(key) && client[key] && !options[key].includes(client[key])) {
-            options[key].push(client[key]);
+        const existingValue = key === 'gender' ? client.gender ?? client.sex : client[key];
+        if (['rehab', 'status', 'complied', 'gender', 'sexuality'].includes(key) && existingValue && !options[key].includes(existingValue)) {
+            options[key].push(existingValue);
         }
         const input = document.createElement(options[key] ? 'select' : 'input');
         input.name = key;
@@ -367,7 +370,8 @@ if (!client) {
             }
             const field = editForm.elements.namedItem(key);
             field.value = key === 'status' ? (ProtectStore.caseStatus(client) || '')
-                : key === 'client' ? window.ProtectFormatClientName(client[key]) : (client[key] ?? '');
+                : key === 'client' ? window.ProtectFormatClientName(client[key])
+                : key === 'gender' ? (client.gender ?? client.sex ?? '') : (client[key] ?? '');
             if (field.type === 'date') window.ProtectCalendar?.refresh(field);
         });
         editForm.querySelectorAll('.case-edit-section').forEach((section, index) => {

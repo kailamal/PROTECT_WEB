@@ -9,12 +9,16 @@
     const ageGroups = ['18–25', '26–35', '36–45', '46–55', '56 and above'];
     const genderColors = {
         Female: '#aa253a',
-        Male: '#246690',
+        Male: '#246690'
+    };
+    const sexualityColors = {
         Lesbian: '#a65216',
         Gay: '#237866',
-        Bisexual: '#764592'
+        Bisexual: '#764592',
+        Other: '#687386'
     };
     const genders = Object.keys(genderColors);
+    const sexualities = Object.keys(sexualityColors);
     let lastResultKey;
 
     function text(value) {
@@ -31,7 +35,12 @@
     }
 
     function genderOf(record) {
-        return genders.find(gender => key(record.sex) === key(gender)) || '';
+        const value = record.gender !== undefined ? record.gender : record.sex;
+        return genders.find(gender => key(value) === key(gender)) || '';
+    }
+
+    function sexualityOf(record) {
+        return sexualities.find(sexuality => key(record.sexuality) === key(sexuality)) || '';
     }
 
     function clientKey(record) {
@@ -157,12 +166,15 @@
     }
 
     function distribution(title, rows, total, options = {}) {
-        const panel = card(title);
+        const panel = options.nested
+            ? element('section', undefined, 'demographic-analytics-panel') : card(title);
+        if (options.nested) panel.append(element('h3', title));
         if (options.rank && !rows.length) {
             panel.classList.add('client-analytics-empty');
             panel.append(element('p', 'No recorded data for this selection.'));
         }
         if (options.doughnut) {
+            const colors = options.colors || {};
             const chart = element('div', undefined, 'client-gender-chart');
             chart.setAttribute('aria-hidden', 'true');
             let cumulativeCount = 0;
@@ -170,11 +182,11 @@
                 const start = cumulativeCount / total * 100;
                 cumulativeCount += row.count;
                 const end = cumulativeCount / total * 100;
-                return `${genderColors[row.label]} ${start}% ${end}%`;
+                return `${colors[row.label]} ${start}% ${end}%`;
             });
             if (stops.length) {
                 chart.style.background = stops.length === 1
-                    ? genderColors[rows.find(row => row.count > 0).label]
+                    ? colors[rows.find(row => row.count > 0).label]
                     : `conic-gradient(${stops.join(', ')})`;
             } else {
                 chart.classList.add('is-empty');
@@ -182,7 +194,7 @@
             const legend = element('div', undefined, 'client-chart-legend');
             for (const row of rows) {
                 const label = element('span', row.label);
-                label.style.setProperty('--legend-color', genderColors[row.label]);
+                label.style.setProperty('--legend-color', colors[row.label]);
                 legend.append(label);
             }
             const visual = element('div', undefined, 'client-gender-visual');
@@ -211,11 +223,19 @@
             const count = total - known(rows);
             return count > 0 ? count + ' ' + label + ' excluded from these shares.' : '';
         };
-        activityCaseCards.replaceChildren(
+        const demographics = element('section', undefined, 'client-analytics-card demographics-analytics-card');
+        demographics.append(
             distribution('Gender analytics', data.genders, known(data.genders), {
-                label: 'Gender', doughnut: true,
+                label: 'Gender', doughnut: true, colors: genderColors, nested: true,
                 note: unknown(data.clientCount, data.genders, 'clients with unrecorded gender')
             }),
+            distribution('Sexuality analytics', data.sexualities, known(data.sexualities), {
+                label: 'Sexuality', doughnut: true, colors: sexualityColors, nested: true,
+                note: unknown(data.clientCount, data.sexualities, 'clients with unrecorded sexuality')
+            })
+        );
+        activityCaseCards.replaceChildren(
+            demographics,
             distribution('Top 3 case categories by offense', data.categories, data.caseCount, {
                 label: 'Offense', unit: 'Cases', rank: true, clientCounts: true
             }),
@@ -244,6 +264,7 @@
         const data = {
             clientCount: clients.length, caseCount: cases.length, categories,
             genders: group(clients, genderOf, genders),
+            sexualities: group(clients, sexualityOf, sexualities),
             ages: group(clients, record => ageGroup(record, date), ageGroups)
         };
         const resultKey = JSON.stringify(data);
@@ -254,7 +275,6 @@
         activityCaseCards.hidden = false;
     }
 
-    byId('analytics-date').addEventListener('change', render);
     for (const event of ['analytics-period-change', 'protect-auth-ready', 'protect-cases-updated', 'pageshow']) {
         window.addEventListener(event, render);
     }

@@ -6,7 +6,7 @@
         <title>
             Analytics | PROTECT
         </title>
-        <link rel="stylesheet" href="style.css?v=empty-gender-ring">
+        <link rel="stylesheet" href="style.css?v=gender-sexuality-analytics-4">
         <link rel="stylesheet" href="../page-entrance.css?v=analytics-panels">
         <script src="../page-entrance.js?v=sidebar-hover-handoff"></script>
         <link rel="stylesheet" href="../system-sidebar.css?v=sidebar-hover-handoff">
@@ -89,13 +89,9 @@
                             Analytics
                         </h1>
                         <p>
-                            Review case status, activity, offense categories, gender, and age for the selected period.
+                            Review case status, activity, offense categories, gender, sexuality, and age for the selected period.
                         </p>
                     </div>
-                    <label class="date-picker">
-                        <span class="sr-only">Analytics date</span>
-                        <input autocomplete="off" type="date" id="analytics-date" required>
-                    </label>
                 </header>
             </div>
 
@@ -169,6 +165,13 @@
                         </button>
                     </div>
                 </section>
+                <section class="analytics-period-picker" id="analytics-period-picker" role="dialog" aria-labelledby="analytics-picker-title" hidden>
+                    <header>
+                        <h3 id="analytics-picker-title">Choose a period</h3>
+                        <button type="button" id="analytics-picker-close" aria-label="Close period picker">&times;</button>
+                    </header>
+                    <div class="analytics-period-picker-options" id="analytics-period-picker-options"></div>
+                </section>
             </div>
         </main>
 
@@ -188,13 +191,13 @@
         <script src="../record/data.js?v=automatic-termination-1"></script>
         <script src="../record/document-files.js?v=shared-cases-1"></script>
         <script src="../walk-ins/visits.js?v=office-isolation-v1"></script>
-        <script src="script.js?v=automatic-termination-1">
+        <script src="script.js?v=custom-analytics-periods-3">
         </script>
-        <script src="client-analytics.js?v=empty-gender-ring"></script>
+        <script src="client-analytics.js?v=gender-sexuality-analytics-4"></script>
         <script src="../auth/vendor/supabase-2.49.8.js"></script>
         <script src="../auth/config.js"></script>
-        <script src="../auth/client.js?v=profile-picture-storage"></script>
-        <script src="../auth/guard.js?v=account-office-presence-v1"></script>
+        <script src="../auth/client.js?v=single-tab-session-1"></script>
+        <script src="../auth/guard.js?v=single-admin-tab-1"></script>
     </body>
 
 </html>
