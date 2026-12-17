@@ -150,9 +150,10 @@ if (!client) {
             complied: ['', 'Yes', 'No'],
             category: ['', 'Probation Integration', 'Probation Supervision'],
             supervision: ['Probation', 'Parole'],
+            sexuality: ['', 'Gay', 'Bisexual', 'Lesbian', 'Other'],
             status: ['', 'Absconding probationer', 'Active Supervision', 'Under Investigation', 'Terminate']
         };
-        if (['rehab', 'status', 'complied'].includes(key) && client[key] && !options[key].includes(client[key])) {
+        if (['rehab', 'status', 'complied', 'sexuality'].includes(key) && client[key] && !options[key].includes(client[key])) {
             options[key].push(client[key]);
         }
         const input = document.createElement(options[key] ? 'select' : 'input');
